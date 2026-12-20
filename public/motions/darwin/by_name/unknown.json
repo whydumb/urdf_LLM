@@ -1,0 +1,16 @@
+{
+  "name": "??",
+  "pages": [
+    5
+  ],
+  "variants": [
+    {
+      "page": 5,
+      "file": "by_page/unknown__p005.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/unknown__p005.json"
+  }
+}

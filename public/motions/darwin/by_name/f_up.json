@@ -1,0 +1,16 @@
+{
+  "name": "f up",
+  "pages": [
+    10
+  ],
+  "variants": [
+    {
+      "page": 10,
+      "file": "by_page/f_up__p010.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/f_up__p010.json"
+  }
+}

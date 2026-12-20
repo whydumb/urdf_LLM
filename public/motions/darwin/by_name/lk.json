@@ -1,0 +1,16 @@
+{
+  "name": "lk",
+  "pages": [
+    13
+  ],
+  "variants": [
+    {
+      "page": 13,
+      "file": "by_page/lk__p013.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/lk__p013.json"
+  }
+}

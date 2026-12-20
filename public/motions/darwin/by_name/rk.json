@@ -1,0 +1,16 @@
+{
+  "name": "rk",
+  "pages": [
+    12
+  ],
+  "variants": [
+    {
+      "page": 12,
+      "file": "by_page/rk__p012.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/rk__p012.json"
+  }
+}

@@ -17,7 +17,7 @@ import {
 } from "@/components/viewer/urdfViewerHelpers";
 import * as THREE from "three";
 
-const defaultUrdfPath = "/urdf/cassie/cassie.urdf";
+const defaultUrdfPath = "/urdf/darwin/darwin.urdf";
 let registrationPromise: Promise<void> | null = null;
 
 const registerUrdfManipulator = async (): Promise<void> => {

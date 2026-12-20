@@ -1,0 +1,16 @@
+{
+  "name": "hi",
+  "pages": [
+    4
+  ],
+  "variants": [
+    {
+      "page": 4,
+      "file": "by_page/hi__p004.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/hi__p004.json"
+  }
+}

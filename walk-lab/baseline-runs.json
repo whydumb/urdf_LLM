@@ -1,0 +1,231 @@
+[
+ {
+  "label": "ROBOTIS 기본 걷기",
+  "short": "ROBOTIS 기본",
+  "params": {},
+  "step": [
+   20,
+   0,
+   0
+  ],
+  "metrics": {
+   "fellAt": null,
+   "maxTilt": 15.9,
+   "forward": 0.878,
+   "left": 0.04,
+   "turned": -5.1,
+   "speed": 0.146,
+   "pitchMean": 13.1,
+   "pitchStd": 0.53,
+   "rollStd": 1.84,
+   "yawRateStd": 18.8,
+   "bobMm": 4.13,
+   "swayMm": 10.7,
+   "angvRms": 30.8,
+   "tau95": 3.76,
+   "slipMmS": 39.4,
+   "toeDownDeg": 3.9,
+   "toeUpDeg": 3.3,
+   "liftMm": 37.6,
+   "kneeMean": 0.97,
+   "kneeStance": 0.75,
+   "yawDriftDegS": 0.83,
+   "ikErrMm": 0,
+   "stepped": null,
+   "cost": 29.875999999999998
+  }
+ },
+ {
+  "label": "RoboCup 우승 걸음 + 우아하게",
+  "short": "우승+우아",
+  "params": {
+   "tStep": 0.321,
+   "tZmp": 0.135,
+   "bodyHeight": 0.3,
+   "bodyTilt": 0.094,
+   "stepHeight": 0.047,
+   "phSingle": [
+    0.246,
+    0.754
+   ],
+   "supportX": -0.003,
+   "supportY": -0.006,
+   "footX": -0.023,
+   "ankleGyroX": 0.013,
+   "ankleGyroY": 0.077,
+   "footY": 0.04,
+   "stanceLimitY": [
+    0.08,
+    0.2
+   ],
+   "armSwing": 3,
+   "armElbow": 0.44,
+   "headLevel": 0.8
+  },
+  "step": [
+   55,
+   0,
+   0
+  ],
+  "metrics": {
+   "fellAt": null,
+   "maxTilt": 6.1,
+   "forward": 0.937,
+   "left": 0.017,
+   "turned": 0.9,
+   "speed": 0.179,
+   "pitchMean": 4.7,
+   "pitchStd": 0.57,
+   "rollStd": 0.57,
+   "yawRateStd": 9.3,
+   "bobMm": 0.24,
+   "swayMm": 5.4,
+   "angvRms": 17.4,
+   "tau95": 4,
+   "slipMmS": 20.1,
+   "toeDownDeg": 6.2,
+   "toeUpDeg": 10.4,
+   "liftMm": 22.6,
+   "kneeMean": 0.85,
+   "kneeStance": 0.82,
+   "yawDriftDegS": -0.01,
+   "ikErrMm": 0.01,
+   "stepped": 20,
+   "cost": 21.707
+  }
+ },
+ {
+  "label": "영상 스타일 (아까 것, 무릎 굽힘)",
+  "short": "영상 스타일",
+  "params": {
+   "tStep": 0.403,
+   "tZmp": 0.172,
+   "bodyHeight": 0.296,
+   "bodyTilt": 0.086,
+   "stepHeight": 0.026,
+   "phSingle": [
+    0.261,
+    0.739
+   ],
+   "supportX": -0.009,
+   "supportY": -0.007,
+   "footX": -0.021,
+   "ankleGyroX": 0.003,
+   "ankleGyroY": 0.015,
+   "toeOff": 0.375,
+   "heelStrike": 0.292,
+   "bodyBob": 0.005,
+   "velLimitX": [
+    -0.03,
+    0.08
+   ],
+   "footY": 0.04,
+   "stanceLimitY": [
+    0.08,
+    0.2
+   ],
+   "armSwing": 6,
+   "armElbow": 0.44,
+   "headLevel": 0.8
+  },
+  "step": [
+   61,
+   0,
+   0
+  ],
+  "metrics": {
+   "fellAt": null,
+   "maxTilt": 5.2,
+   "forward": 0.83,
+   "left": 0.006,
+   "turned": -0.9,
+   "speed": 0.163,
+   "pitchMean": 3,
+   "pitchStd": 0.47,
+   "rollStd": 1.15,
+   "yawRateStd": 15.8,
+   "bobMm": 1.92,
+   "swayMm": 10.3,
+   "angvRms": 14.1,
+   "tau95": 2.82,
+   "slipMmS": 8.7,
+   "toeDownDeg": 31.7,
+   "toeUpDeg": 18.4,
+   "liftMm": 28.9,
+   "kneeMean": 0.99,
+   "kneeStance": 0.85,
+   "yawDriftDegS": -0.13,
+   "ikErrMm": 0,
+   "stepped": 16,
+   "cost": 17.988
+  }
+ },
+ {
+  "label": "영상 스타일 + 무릎 펴기",
+  "short": "무릎 펴기",
+  "params": {
+   "tStep": 0.377,
+   "tZmp": 0.193,
+   "bodyHeight": 0.289,
+   "stepHeight": 0.022,
+   "supportX": 0.008,
+   "supportY": 0.001,
+   "footX": -0.009,
+   "ankleGyroX": 0.011,
+   "ankleGyroY": 0.083,
+   "toeOff": 0.406,
+   "heelStrike": 0.3,
+   "kneeStance": 0.228,
+   "kneeMin": 0.285,
+   "heightTau": 0.086,
+   "bodyTilt": 0.1,
+   "phSingle": [
+    0.32,
+    0.68
+   ],
+   "velLimitX": [
+    -0.03,
+    0.08
+   ],
+   "footY": 0.04,
+   "stanceLimitY": [
+    0.08,
+    0.2
+   ],
+   "armSwing": 6,
+   "armElbow": 0.44,
+   "headLevel": 0.8
+  },
+  "step": [
+   47,
+   0,
+   0
+  ],
+  "metrics": {
+   "fellAt": null,
+   "maxTilt": 8,
+   "forward": 0.698,
+   "left": 0.02,
+   "turned": 0.8,
+   "speed": 0.136,
+   "pitchMean": 5.7,
+   "pitchStd": 0.64,
+   "rollStd": 0.56,
+   "yawRateStd": 12.9,
+   "bobMm": 0.68,
+   "swayMm": 6.9,
+   "angvRms": 15.4,
+   "tau95": 4,
+   "slipMmS": 12.7,
+   "toeDownDeg": 24.7,
+   "toeUpDeg": 16.9,
+   "liftMm": 25.4,
+   "kneeMean": 0.48,
+   "kneeStance": 0.26,
+   "yawDriftDegS": -0.01,
+   "ikErrMm": 0,
+   "stepped": 17,
+   "cost": 13.913
+  }
+ }
+]

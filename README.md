@@ -1,6 +1,4 @@
-# FAXURDF
 
-**Mechaverse** is a universal 3D viewer for robot models and scenes. We currently support **URDF**, **MJCF**, and **OpenUSD** formats right in the browser. It looks best on the computer, where you can drag, drop, and inspect your robot models without any setup or installation required. However, we also support smaller screens but can't make any promises in rendering quality.
 
 It's a simple **Next.js** project, where rendering is supported by Three.js. We designed the viewer as a dispatch service making use of some great work by other open-source projects like:
 
@@ -26,5 +24,4 @@ Here we use **bun** but you can also use **npm** or **yarn**
 - **Browser Compatibility**: Some features may not work in older browsers
 
 ---
-
 

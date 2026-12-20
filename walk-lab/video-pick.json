@@ -1,0 +1,78 @@
+{
+ "i": 2,
+ "fell": [],
+ "drift": 7.4,
+ "meanCost": 28.2,
+ "params": {
+  "footY": 0.04,
+  "stanceLimitY": [
+   0.08,
+   0.2
+  ],
+  "armElbow": 0.44,
+  "headLevel": 0.8,
+  "velLimitX": [
+   -0.03,
+   0.15
+  ],
+  "stanceLimitX": [
+   -0.16,
+   0.16
+  ],
+  "tStep": 0.449,
+  "tZmp": 0.18,
+  "bodyHeight": 0.29,
+  "stepHeight": 0.031,
+  "supportX": 0.015,
+  "supportY": -0.008,
+  "footX": 0,
+  "ankleGyroX": 0.057,
+  "ankleGyroY": 0.142,
+  "toeOff": 0.55,
+  "heelStrike": 0.363,
+  "kneeStance": 0.056,
+  "kneeMin": 0.248,
+  "heightTau": 0.035,
+  "swingZPeak": 0.301,
+  "swingXPow": 1.088,
+  "armSwing": 8.858,
+  "bodyTilt": 0.088,
+  "phSingle": [
+   0.305,
+   0.695
+  ],
+  "headingGain": 0.6,
+  "stopDecel": true,
+  "maxRise": 0.05
+ },
+ "stride": 109,
+ "nominal": {
+  "fellAt": null,
+  "maxTilt": 7.7,
+  "forward": 1.142,
+  "left": 0.009,
+  "turned": 1.1,
+  "speed": 0.172,
+  "pitchMean": 4.6,
+  "pitchStd": 1.29,
+  "rollStd": 1.44,
+  "yawRateStd": 12.1,
+  "bobMm": 2.74,
+  "swayMm": 7,
+  "angvRms": 26.7,
+  "tau95": 4,
+  "slipMmS": 22.2,
+  "toeDownDeg": 23.8,
+  "toeUpDeg": 17.8,
+  "liftMm": 30.2,
+  "stepLenMm": 101,
+  "swingKneeDeg": 70,
+  "armSwingDeg": 34,
+  "kneeMean": 0.41,
+  "kneeStance": 0.13,
+  "yawDriftDegS": 0.18,
+  "ikErrMm": 0.01,
+  "stepped": 17,
+  "cost": 22.981
+ }
+}

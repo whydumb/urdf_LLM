@@ -3,8 +3,8 @@
 import React, { createContext, useState, ReactNode } from "react";
 import { RobotFileType } from "@/types/robot";
 
-const defaultRobotOwner = "placeholder";
-const defaultRobotName = "cassie";
+const defaultRobotOwner = "unitree";
+const defaultRobotName = "g1-textop-23dof";
 
 // Public API available to sub-components
 export type RobotContextType = {
@@ -24,7 +24,7 @@ export const RobotProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [activeRobotType, setActiveRobotType] = useState<RobotFileType | null>(
-    null
+    "MJCF"
   );
   const [activeRobotOwner, setActiveRobotOwner] = useState<string | null>(
     defaultRobotOwner

@@ -1,0 +1,16 @@
+{
+  "name": "init",
+  "pages": [
+    1
+  ],
+  "variants": [
+    {
+      "page": 1,
+      "file": "by_page/init__p001.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/init__p001.json"
+  }
+}

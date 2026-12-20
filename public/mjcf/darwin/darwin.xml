@@ -118,7 +118,8 @@
           
           <body name="MP_THIGH1_L" pos="0 0 0.028652" quat="0.707107 0.707107 0 0">
             <inertial pos="-0.00055621 0.0125606 0.0201095" quat="0.99969 -0.0171849 0.00520666 -0.0172505" mass="0.119043" diaginertia="8.56583e-05 7.51016e-05 3.72302e-05"/>
-            <joint name="l_hip_roll" pos="0 0 0" axis="0 0 1" range="-1.0472 0"/>
+            <!-- hip roll: inward (adduction) allowed to 0.35 rad; was 0, which the real robot exceeds while walking -->
+            <joint name="l_hip_roll" pos="0 0 0" axis="0 0 1" range="-1.0472 0.35"/>
             <geom type="mesh" rgba="0.01 0.01 0.01 1" mesh="thigh1_l_coll"/>
             
             <body name="MP_THIGH2_L" quat="0.5 0.5 -0.5 -0.5">
@@ -159,7 +160,8 @@
           
           <body name="MP_THIGH1_R" pos="0 0 0.028652" quat="0.707107 -0.707107 0 0">
             <inertial pos="-0.00056702 -0.0126846 0.0200955" quat="0.999653 0.0201538 0.00404899 0.0164484" mass="0.119043" diaginertia="8.5605e-05 7.51097e-05 3.71653e-05"/>
-            <joint name="r_hip_roll" pos="0 0 0" axis="0 0 1" range="0 1.0472"/>
+            <!-- hip roll: inward (adduction) allowed to 0.35 rad; was 0, which the real robot exceeds while walking -->
+            <joint name="r_hip_roll" pos="0 0 0" axis="0 0 1" range="-0.35 1.0472"/>
             <geom type="mesh" rgba="0.01 0.01 0.01 1" mesh="thigh1_r_coll"/>
             
             <body name="MP_THIGH2_R" quat="0.5 0.5 -0.5 -0.5">
@@ -267,7 +269,7 @@
   
   <keyframe>
     <!-- T-pose: 모든 joint=0, z 높이 충분히 높여서 바닥에 안 끼게 -->
-    <key name="t_pose" qpos="0 0 0.50
+    <key name="t_pose" qpos="0 0 0.35
                               1 0 0 0
                               0 0
                               0 0 0

@@ -12,7 +12,7 @@ import { getModelForStage, shouldDebugModels } from "@/server/llm/modelConfig";
 function isLegacyGpt5(modelName: string) {
   const m = modelName.toLowerCase();
   if (!m.startsWith("gpt-5")) return false;
-  // gpt-5.1 / gpt-5.2는 별도 규칙이 있을 수 있으니 여기선 "구형 GPT-5 계열"만 잡는다.
+  // gpt-5.1 / gpt-5.2는 별도 규칙이 있을 수 있으니 여기선 “구형 GPT-5 계열”만 잡는다.
   return !(m.startsWith("gpt-5.1") || m.startsWith("gpt-5.2"));
 }
 
@@ -21,6 +21,14 @@ function readIntEnv(name: string, fallback: number) {
   if (!raw) return fallback;
   const n = Number(raw);
   return Number.isFinite(n) ? n : fallback;
+}
+
+function shouldUseImmediateLocalFallback() {
+  const raw =
+    process.env.OPENAI_FORCE_LOCAL ??
+    process.env.OPENAI_DISABLE_REMOTE ??
+    process.env.LLM_LOCAL_ONLY;
+  return raw === "1" || raw?.toLowerCase() === "true";
 }
 
 const SYSTEM_PROMPT = `
@@ -50,7 +58,6 @@ Return ONLY a json object with this shape:
 }
 
 Rules:
-- If the user requests reinforcement learning / RL / policy training / "강화학습" / "강화 학습" / "걷는걸 학습" / similar phrases, set intent.goal **exactly** to "start_reinforcement_learning" (do not translate or paraphrase this canonical string).
 - NEVER include "motions".
 - JSON only. No extra keys.
 - If info is missing, still output a safe, conservative intent.
@@ -82,96 +89,143 @@ type IntentResponse = {
 
 const MAX_HISTORY = 12;
 
-const RL_CANONICAL_GOAL = "start_reinforcement_learning";
-const RL_GOAL_SYNONYMS = new Set(
-  [
-    "start_reinforcement_learning",
-    "start_reinforcement_learning_for_human",
-    "start_reinforcement_learning_for_humanoid",
-    "start_reinforcement_learning_for_mujoco",
-    "start_reinforcement_learning_session",
-    "startreinforcementlearning",
-  ].map((value) => value.toLowerCase()),
-);
-
-const RL_GOAL_REGEXES: RegExp[] = [
-  /start\s*(a|the)?\s*reinforcement[-\s]?learning/i,
-  /(reinforcement[-\s]?learning|강화\s*학습).{0,40}(start|시작|실행|launch|train|훈련|학습)/i,
-  /(start|run|train|launch|execute).{0,40}(reinforcement[-\s]?learning|강화\s*학습)/i,
-  /(reinforcement[-\s]?learning|강화\s*학습).{0,40}(walk|walking|gait|locomotion|보행|걷)/i,
-  /(walk|walking|gait|locomotion|보행|걷).{0,40}(reinforcement[-\s]?learning|강화\s*학습)/i,
-];
-
-const RL_MESSAGE_PATTERNS: RegExp[] = [
-  /강화\s*학습.{0,40}(걷|보행|워킹|walking|walk|gait|locomotion).{0,40}(해줘|해주세요|해줘요|시작|실행|훈련|학습|만들어|시키|run|train|start|execute|launch)/i,
-  /(걷|보행|워킹|walking|walk|gait|locomotion).{0,40}강화\s*학습.{0,40}(해줘|해주세요|해줘요|시작|실행|훈련|학습|만들어|시키|run|train|start|execute|launch)/i,
-  /(reinforcement[-\s]?learning|rl).{0,40}(walk|walking|gait|locomotion).{0,40}(start|run|train|training|execute|launch|kick\s*off|please)/i,
-  /(reinforcement[-\s]?learning|강화\s*학습).{0,40}(walk|walking|gait|locomotion|걷|보행|워킹).{0,40}(하고\s*싶|하고싶|싶어|원해|원합니다|하고자)/i,
-];
-
-const RL_NEGATIVE_PATTERNS: RegExp[] = [
-  /설명/, /알려줘/, /알려\s*줘/, /가르쳐/, /가르쳐\s*줘/, /무엇/, /뭐야/, /뭔지/, /예시/, /방법/,
-  /어떻게/, /왜/, /궁금/, /가능해/, /가능할까/, /가능할까요/, /가능할까\?/,
-];
-
-const RL_COMMAND_PATTERNS: RegExp[] = [
-  /(시작|실행|돌려|켜|훈련|학습|만들어|가동|운영).{0,4}해(?:줘|줘요|주세요|줘라)?/,
-  /(run|start|launch|execute|train|training|initiate|kick\s*off).{0,20}(it|this|rl|policy|session|training)/i,
-  /(make|teach).{0,20}(it|the|robot).{0,20}(walk|gait)/i,
-  /(start|run|launch|execute).{0,20}(reinforcement[-\s]?learning|rl)/i,
-  /(reinforcement[-\s]?learning|강화\s*학습).{0,20}(시작|실행|훈련|학습|만들|돌려|켜)/i,
-];
-
-const RL_DESIRE_PATTERNS: RegExp[] = [
-  /(하고\s*싶|하고싶|하고자|싶어|싶다|싶습니다|원해|원합니다|하고\s*싶습니다)/,
-  /(i\s*want|i'd\s*like|i\s*would\s*like|i\s*want\s*to)\s*(start|run|train|learn)/i,
-];
-
-function messageImpliesWalkingRlTraining(userMessage: string): boolean {
-  if (!userMessage) return false;
-  const normalized = userMessage.toLowerCase();
-
-  const hasRlCue = RL_MESSAGE_PATTERNS.some((regex) => regex.test(normalized));
-  if (!hasRlCue) return false;
-
-  const hasNegative = RL_NEGATIVE_PATTERNS.some((regex) => regex.test(normalized));
-  const hasCommand = RL_COMMAND_PATTERNS.some((regex) => regex.test(normalized));
-  const hasDesire = RL_DESIRE_PATTERNS.some((regex) => regex.test(normalized));
-
-  if (!hasCommand && !hasDesire) {
-    return false;
-  }
-
-  if (hasNegative && !hasCommand) {
-    return false;
-  }
-
-  return true;
+function includesAny(text: string, words: string[]) {
+  return words.some((word) => text.includes(word));
 }
 
-function normalizeIntentGoal(goal: string, userMessage: string): string {
-  const trimmed = goal.trim();
-  if (!trimmed) return goal;
+function isLocalStandCommand(text: string) {
+  return includesAny(text, [
+    "stop",
+    "stand",
+    "pause",
+    "reset",
+    "멈",
+    "정지",
+    "그만",
+    "서",
+  ]);
+}
 
-  const lower = trimmed.toLowerCase();
-  if (RL_GOAL_SYNONYMS.has(lower)) {
-    return RL_CANONICAL_GOAL;
+function isLocalDanceCommand(text: string) {
+  return includesAny(text, ["dance", "wave", "춤", "흔들"]);
+}
+
+function isLocalWalkCommand(text: string) {
+  return includesAny(text, [
+    "walk",
+    "gait",
+    "step",
+    "forward",
+    "move",
+    "걷",
+    "걸",
+    "걸어",
+    "전진",
+    "앞",
+    "이동",
+  ]);
+}
+
+function createLocalIntent(message: string): IntentResponse {
+  const lower = message.toLowerCase();
+
+  if (isLocalStandCommand(lower)) {
+    return {
+      text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. G1 안정 자세를 준비합니다.",
+      intent: {
+        goal: "stand",
+        style: "stable",
+        duration_ms: 1200,
+        constraints: { max_abs_angle_rad: 0.25, max_time_ms: 2000 },
+      },
+    };
   }
 
-  const collapsed = lower.replace(/\s+/g, "");
-  if (RL_GOAL_SYNONYMS.has(collapsed)) {
-    return RL_CANONICAL_GOAL;
+  if (isLocalDanceCommand(lower)) {
+    return {
+      text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. G1용 보수적인 댄스 동작을 준비합니다.",
+      intent: {
+        goal: "dance",
+        style: "playful_conservative",
+        duration_ms: 2400,
+        constraints: { max_abs_angle_rad: 0.5, max_time_ms: 3500 },
+      },
+    };
   }
 
-  if (RL_GOAL_REGEXES.some((regex) => regex.test(trimmed))) {
-    return RL_CANONICAL_GOAL;
+  if (isLocalWalkCommand(lower)) {
+    return {
+      text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. 보수적인 제자리 걸음 동작을 준비합니다.",
+      intent: {
+        goal: "walk",
+        style: "conservative",
+        duration_ms: 2200,
+        constraints: { max_abs_angle_rad: 0.35, max_time_ms: 3500 },
+      },
+    };
   }
 
-  if (messageImpliesWalkingRlTraining(userMessage)) {
-    return RL_CANONICAL_GOAL;
+  if (
+    lower.includes("멈") ||
+    lower.includes("정지") ||
+    lower.includes("그만") ||
+    lower.includes("stop") ||
+    lower.includes("stand")
+  ) {
+    return {
+      text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. 멈추고 안정 자세를 유지합니다.",
+      intent: {
+        goal: "stand",
+        style: "stable",
+        duration_ms: 1200,
+        constraints: { max_abs_angle_rad: 0.25, max_time_ms: 2000 },
+      },
+    };
   }
 
-  return goal;
+  if (
+    lower.includes("춤") ||
+    lower.includes("dance") ||
+    lower.includes("흔들") ||
+    lower.includes("wave")
+  ) {
+    return {
+      text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. G1용 짧은 댄스 동작을 준비합니다.",
+      intent: {
+        goal: "dance",
+        style: "playful_conservative",
+        duration_ms: 2400,
+        constraints: { max_abs_angle_rad: 0.55, max_time_ms: 3500 },
+      },
+    };
+  }
+
+  if (
+    lower.includes("걷") ||
+    lower.includes("walk") ||
+    lower.includes("앞") ||
+    lower.includes("전진")
+  ) {
+    return {
+      text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. 보수적인 제자리 걸음 동작을 준비합니다.",
+      intent: {
+        goal: "walk",
+        style: "conservative",
+        duration_ms: 2200,
+        constraints: { max_abs_angle_rad: 0.45, max_time_ms: 3500 },
+      },
+    };
+  }
+
+  return {
+    text: "OpenAI 호출이 막혀서 로컬 규칙으로 해석했어요. 안전한 기본 포즈로 처리합니다.",
+    intent: {
+      goal: "pose",
+      style: "safe",
+      duration_ms: 1000,
+      constraints: { max_abs_angle_rad: 0.35, max_time_ms: 2000 },
+    },
+  };
 }
 
 function sanitizeHistory(entries: unknown): ChatTurn[] {
@@ -201,7 +255,7 @@ function createPrompter() {
   const params: Record<string, unknown> = {
     response_format: { type: "json_object" },
     // reasoning 토큰까지 포함하는 상한 (너무 작으면 출력이 비거나 잘릴 수 있음) :contentReference[oaicite:4]{index=4}
-    max_completion_tokens: readIntEnv("OPENAI_MAX_COMPLETION_TOKENS_INTENT", 1500),
+    max_completion_tokens: readIntEnv("OPENAI_MAX_COMPLETION_TOKENS_INTENT", 4000),
   };
 
   if (isLegacyGpt5(modelName)) {
@@ -233,6 +287,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "message 필드는 필수입니다." }, { status: 400 });
     }
 
+    if (shouldUseImmediateLocalFallback()) {
+      const localIntent = createLocalIntent(message);
+      if (["stand", "walk", "dance"].includes(localIntent.intent.goal)) {
+        return NextResponse.json({
+          ...localIntent,
+          fallback: "local_intent",
+        });
+      }
+    }
+
     const turns: ChatTurn[] = [...history, { role: "user", content: message }];
 
     if (context) {
@@ -242,11 +306,28 @@ export async function POST(request: Request) {
     const prompter = createPrompter();
     const reply = await prompter.prompt(turns);
 
+    if (
+      !reply.trim().startsWith("{") ||
+      reply.toLowerCase().includes("brain disconnected") ||
+      reply.toLowerCase().includes("quota")
+    ) {
+      return NextResponse.json({
+        ...createLocalIntent(message),
+        fallback: "local_intent",
+        warning: "LLM intent response was unavailable or not valid JSON.",
+      });
+    }
+
     let parsed: IntentResponse;
     try {
       parsed = JSON.parse(reply) as IntentResponse;
     } catch {
       console.error("[intent] JSON parse failed:", reply);
+      return NextResponse.json({
+        ...createLocalIntent(message),
+        fallback: "local_intent",
+        warning: "LLM intent JSON parse failed.",
+      });
       return NextResponse.json({ error: "LLM 결과를 JSON으로 파싱하지 못했습니다." }, { status: 500 });
     }
 
@@ -262,7 +343,7 @@ export async function POST(request: Request) {
     }
 
     parsed.text = parsed.text.trim();
-    parsed.intent.goal = normalizeIntentGoal(parsed.intent.goal, message).trim();
+    parsed.intent.goal = parsed.intent.goal.trim();
 
     return NextResponse.json(parsed);
   } catch (error: unknown) {

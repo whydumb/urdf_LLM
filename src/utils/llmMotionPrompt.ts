@@ -1,5 +1,5 @@
 // src/utils/llmMotionPrompt.ts
-// Motor LLM 프롬프트 빌더
+// Prompt builders for the MuJoCo motor LLM.
 
 import {
   MUJOCO_JOINT_ORDER,
@@ -22,42 +22,38 @@ export function buildMotorPrompt(
 
   const historyBlock =
     failureHistory.length > 0
-      ? `\nPREVIOUS ATTEMPTS (learn from these failures — avoid repeating them):\n${failureHistory
-          .slice(-5)
-          .join("\n")}\n`
+      ? `\nPREVIOUS ATTEMPTS:\n${failureHistory.slice(-5).join("\n")}\n`
       : "";
 
   return `You are a bipedal humanoid robot motion designer.
-Generate a walking cycle as keyframe data at 30fps.
+Generate a smooth keyframe motion at 30fps.
 
-ROBOT: 20 DOF humanoid controlled by PD controller (kp=200, kd=20).
+ROBOT: Unitree G1 23DoF TextOp MJCF controlled by a PD controller.
 Simulation runs at 60Hz. The keyframes you output are interpolated smoothly.
 
-JOINTS (name: [min_rad, max_rad]):
+JOINTS (exact name: [min_rad, max_rad]):
 ${jointSpec}
 
 CRITICAL PHYSICS RULES:
-1. Opposite legs ANTI-PHASE: when l_hip_pitch < 0 (forward), r_hip_pitch > 0 (back), and vice versa.
-2. Arms swing opposite to SAME-SIDE leg: l_sho_pitch anti-phase with l_hip_pitch.
-3. Knees MUST be >= 0 at ALL times (cannot bend backwards).
-4. l_el MUST be <= 0, r_el MUST be >= 0 (elbow direction constraint).
-5. Keep hip_roll, hip_yaw, ank_roll SMALL (< 0.15 rad) for stability.
-6. Smooth transitions: max ±0.3 rad change between adjacent keyframes.
-7. Start and end pose should be similar (for looping).
-8. One full gait cycle = 30-60 frames (1-2 seconds at 30fps).
-9. During stance phase, knee should be slightly bent (0.1-0.3 rad) for stability.
-10. Ankle pitch should compensate for hip pitch to keep foot flat on ground.
+1. Use ONLY the exact G1 joint names listed above.
+2. Keep hip_roll, ankle_roll, waist_roll, and waist_pitch small for balance.
+3. Both knee joints bend mostly in the positive direction.
+4. Opposite legs should move anti-phase for walking.
+5. Arms should counter-swing gently; do not overdrive shoulders or elbows.
+6. Smooth transitions: max 0.3 rad change between adjacent keyframes.
+7. Start and end poses should be similar for looping motions.
+8. A full gait cycle should be 30-60 frames.
+9. During stance, keep knees slightly bent and ankles compensating.
 ${historyBlock}
 TASK: ${task}
 
-OUTPUT FORMAT — Return ONLY a valid JSON array. No markdown, no explanation, no code fences:
+OUTPUT FORMAT: Return ONLY a valid JSON array. No markdown, no explanation:
 [
-  {"frame":0,"pose":{"l_hip_pitch":0,"l_hip_roll":0,"l_hip_yaw":0,"l_knee":0.2,"l_ank_pitch":0,"l_ank_roll":0,"r_hip_pitch":0,"r_hip_roll":0,"r_hip_yaw":0,"r_knee":0.2,"r_ank_pitch":0,"r_ank_roll":0,"l_sho_pitch":0,"l_sho_roll":0.52,"l_el":-0.3,"r_sho_pitch":0,"r_sho_roll":-0.52,"r_el":0.3,"head_pan":0,"head_tilt":0}},
-  {"frame":5,"pose":{...}},
-  ...
+  {"frame":0,"pose":{"left_hip_pitch_joint":0,"left_hip_roll_joint":0,"left_hip_yaw_joint":0,"left_knee_joint":0.08,"left_ankle_pitch_joint":-0.04,"left_ankle_roll_joint":0,"right_hip_pitch_joint":0,"right_hip_roll_joint":0,"right_hip_yaw_joint":0,"right_knee_joint":0.08,"right_ankle_pitch_joint":-0.04,"right_ankle_roll_joint":0,"waist_yaw_joint":0,"waist_roll_joint":0,"waist_pitch_joint":0,"left_shoulder_pitch_joint":0,"left_shoulder_roll_joint":0,"left_shoulder_yaw_joint":0,"left_elbow_joint":0.15,"right_shoulder_pitch_joint":0,"right_shoulder_roll_joint":0,"right_shoulder_yaw_joint":0,"right_elbow_joint":0.15}},
+  {"frame":10,"pose":{...}}
 ]
 
-Every keyframe MUST include ALL 20 joints. Frames start at 0.`;
+Every keyframe MUST include ALL ${MUJOCO_JOINT_ORDER.length} joints. Frames start at 0.`;
 }
 
 export function buildIntentPrompt(userMessage: string): string {
@@ -66,7 +62,7 @@ export function buildIntentPrompt(userMessage: string): string {
 Categories:
 - "walk": user wants the robot to walk, move forward, take steps
 - "stand": user wants the robot to stand still, balance, stop
-- "pose": user wants a specific pose (wave, bow, raise arm, etc.)
+- "pose": user wants a specific pose
 - "reset": user wants to reset the robot
 - "chat": general conversation, question about the robot
 
@@ -88,19 +84,19 @@ export function buildPosePrompt(
     })
     .join("\n");
 
-  return `You are a humanoid robot pose designer.
-The user wants a specific pose. Generate a SINGLE keyframe.
+  return `You are a Unitree G1 23DoF pose designer.
+The user wants a specific pose. Generate a SINGLE keyframe pose.
 
-JOINTS (name: [min_rad, max_rad]):
+JOINTS (exact name: [min_rad, max_rad]):
 ${jointSpec}
 
 CONSTRAINTS:
-- l_knee, r_knee >= 0
-- l_el <= 0, r_el >= 0
-- Values in radians
+- Use only exact joint names from the list.
+- Values are radians.
+- Keep balance-critical roll and waist joints small unless requested.
 
 User request: "${userMessage}"
 
-OUTPUT: ONLY a valid JSON object (not array), no other text:
-{"l_hip_pitch":0,"l_hip_roll":0,...all 20 joints...}`;
+OUTPUT: ONLY a valid JSON object, no other text:
+{"left_hip_pitch_joint":0,"left_hip_roll_joint":0,...all ${MUJOCO_JOINT_ORDER.length} joints...}`;
 }

@@ -1,0 +1,16 @@
+{
+  "name": "rPASS",
+  "pages": [
+    70
+  ],
+  "variants": [
+    {
+      "page": 70,
+      "file": "by_page/rPASS__p070.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/rPASS__p070.json"
+  }
+}

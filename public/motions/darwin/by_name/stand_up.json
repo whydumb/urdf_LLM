@@ -1,0 +1,16 @@
+{
+  "name": "stand up",
+  "pages": [
+    16
+  ],
+  "variants": [
+    {
+      "page": 16,
+      "file": "by_page/stand_up__p016.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/stand_up__p016.json"
+  }
+}

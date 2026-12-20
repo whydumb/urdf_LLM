@@ -1,0 +1,16 @@
+{
+  "name": "d3",
+  "pages": [
+    27
+  ],
+  "variants": [
+    {
+      "page": 27,
+      "file": "by_page/d3__p027.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/d3__p027.json"
+  }
+}

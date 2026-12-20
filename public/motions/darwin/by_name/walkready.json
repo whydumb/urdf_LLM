@@ -1,0 +1,16 @@
+{
+  "name": "walkready",
+  "pages": [
+    9
+  ],
+  "variants": [
+    {
+      "page": 9,
+      "file": "by_page/walkready__p009.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/walkready__p009.json"
+  }
+}

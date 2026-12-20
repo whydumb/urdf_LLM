@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Darwin agent console</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee;
+         display: grid; grid-template-columns: 1fr 420px; height: 100vh; font-size: 13px; }
+  #left { display: grid; grid-template-rows: 1fr 230px; min-width: 0; }
+  #mainWrap { position: relative; }
+  #sim { width: 100%; height: 100%; border: 0; display: block; }
+  #views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: #000; }
+  .view { position: relative; background: #222; overflow: hidden; }
+  .view img { width: 100%; height: 100%; object-fit: contain; display: block; cursor: crosshair; }
+  .tag { position: absolute; background: rgba(0,0,0,.65); padding: 2px 6px; border-radius: 4px;
+         font-size: 12px; pointer-events: none; }
+  .tl { top: 4px; left: 4px; } .tr { top: 4px; right: 4px; }
+  .bl { bottom: 4px; left: 4px; } .br { bottom: 4px; right: 4px; }
+  #side { padding: 10px; overflow-y: auto; border-left: 1px solid #333; display: flex; flex-direction: column; gap: 8px; }
+  h1 { font-size: 15px; margin: 0; }
+  .box { background: #1b1b1b; border-radius: 6px; padding: 8px; }
+  #task { background: #1d2a3a; }
+  #badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; background: #444; }
+  #badge.ok { background: #1f7a3a; }
+  .arms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .pad .title { grid-column: 1 / 4; font-weight: 600; margin-bottom: 2px; }
+  button { padding: 5px 4px; cursor: pointer; border-radius: 5px; border: 1px solid #555;
+           background: #2a2a2a; color: #eee; font-size: 12px; }
+  button:active, button.on { background: #3a4a6a; border-color: #7aa2ff; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  #cmdForm { display: flex; gap: 4px; }
+  #cmd { flex: 1; background: #000; color: #eee; border: 1px solid #555; border-radius: 5px; padding: 6px;
+         font-family: ui-monospace, monospace; font-size: 12px; }
+  pre { margin: 0; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 11.5px; }
+  #receipt { max-height: 220px; overflow-y: auto; }
+  #receipt .ok { color: #8fd18f; } #receipt .warn { color: #ffcf66; } #receipt .err { color: #ff8a80; }
+  .muted { color: #999; font-size: 11.5px; }
+  #motionList { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-height: 240px; overflow-y: auto; margin-top: 6px; }
+  #motionList button { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #motionList button small { color: #999; }
+</style>
+</head>
+<body>
+<div id="left">
+  <div id="mainWrap">
+    <iframe id="sim" src="/mujoco/mujoco.html"></iframe>
+    <span class="tag tl">정면 (로봇이 이쪽을 봄 · 화면 왼쪽 = 로봇 오른쪽) · 클릭 = 표면 점 선택</span>
+  </div>
+  <div id="views">
+    <div class="view"><img id="viewSide" alt="side view" />
+      <span class="tag tl">오른쪽 옆에서 본 모습</span>
+      <span class="tag bl">← 뒤</span><span class="tag br">앞 →</span>
+      <span class="tag tr">클릭 = 팔 평면 위 점</span></div>
+    <div class="view"><img id="viewTop" alt="top view" />
+      <span class="tag tl">위에서 본 모습 · ↑ 앞</span>
+      <span class="tag bl">← 로봇 왼쪽</span><span class="tag br">로봇 오른쪽 →</span>
+      <span class="tag tr">클릭 = 손 높이 평면 위 점</span></div>
+  </div>
+</div>
+
+<div id="side">
+  <h1>다윈 콘솔 <span class="muted">· 클릭→3D · 손끝 IK · 명령 1개씩</span></h1>
+  <div id="task" class="box">과제: <span id="taskText"></span><span id="badge">진행 중</span></div>
+
+  <div class="box">
+    <div class="chips">
+      <span>한 번에</span>
+      <button data-step="0.02">2 cm</button>
+      <button data-step="0.04" class="on">4 cm</button>
+      <button data-step="0.07">7 cm</button>
+      <span style="margin-left:8px">팔 선택</span>
+      <button data-focus="right" class="on">오른팔</button>
+      <button data-focus="left">왼팔</button>
+    </div>
+  </div>
+
+  <div class="arms">
+    <div class="pad" data-arm="right">
+      <div class="title">로봇 오른팔</div>
+      <button data-d="0,0,1">위 ⬆</button><button data-d="1,0,0">앞 ↑</button><button data-d="0,0,-1">아래 ⬇</button>
+      <button data-d="0,1,0">안쪽 ←</button><button data-d="-1,0,0">뒤 ↓</button><button data-d="0,-1,0">바깥 →</button>
+      <button data-sel="right" style="grid-column:1/3">오른손 → 선택점</button><button data-home="right">원위치</button>
+    </div>
+    <div class="pad" data-arm="left">
+      <div class="title">로봇 왼팔</div>
+      <button data-d="0,0,1">위 ⬆</button><button data-d="1,0,0">앞 ↑</button><button data-d="0,0,-1">아래 ⬇</button>
+      <button data-d="0,1,0">바깥 ←</button><button data-d="-1,0,0">뒤 ↓</button><button data-d="0,-1,0">안쪽 →</button>
+      <button data-sel="left" style="grid-column:1/3">왼손 → 선택점</button><button data-home="left">원위치</button>
+    </div>
+  </div>
+
+  <div class="box" id="walkBox" style="display:none">
+    <div class="pad" style="grid-template-columns:repeat(3,1fr)">
+      <div class="title">걷기 (중력 모드 · 다윈 걷기 엔진, 3초씩)</div>
+      <div id="gaitButtons" style="grid-column:1/4;display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
+      <button data-walk="0,0,8">왼쪽으로 돌기 ↺</button><button data-walk="fwd">앞으로 ↑</button><button data-walk="0,0,-8">오른쪽으로 돌기 ↻</button>
+      <button data-walk="0,20,0">왼쪽 옆걸음 ←</button><button data-walk="-15,0,0">뒤로 ↓</button><button data-walk="0,-20,0">오른쪽 옆걸음 →</button>
+      <button id="btnStand" style="grid-column:1/4">넘어졌으면: 다시 세우기</button>
+    </div>
+  </div>
+
+  <div class="box" id="motionBox" style="display:none">
+    <div style="font-weight:600">동작 <span class="muted">· Mixamo 동작을 다윈 몸에 맞게 바꿔 균형 잡으며 재생</span></div>
+    <div class="chips" id="motionCats" style="margin-top:6px"></div>
+    <div id="motionList"></div>
+    <div class="chips" style="margin-top:6px"><button id="btnMotionStop">동작 멈추기</button><span class="muted" id="motionInfo"></span></div>
+  </div>
+  <div class="box">
+    <div class="chips"><button id="btnState">상태 (S)</button><button id="btnHome">전부 원위치 (H)</button>
+      <button id="btnReset">시뮬 초기화</button></div>
+  </div>
+
+  <div class="box">
+    <form id="cmdForm"><input id="cmd" autocomplete="off" placeholder="move_to([0.05,-0.06,0.25], 'right')" /><button>실행</button></form>
+    <div class="muted" style="margin-top:4px">한 번에 명령 1개: state() · walk(x_mm, y_mm, 회전°, 초) · stand() · motion('waving') · home('both') · move_to([x,y,z],'right') · move_by([dx,dy,dz],'left') · select([x,y,z]) · finish('success','요약')<br>
+      좌표는 몸통 기준 미터: x = 로봇 앞, y = 로봇 왼쪽, z = 위</div>
+  </div>
+
+  <div class="box"><pre id="stateBox">불러오는 중…</pre></div>
+  <div class="box"><div class="muted">영수증 (최근 것이 위)</div><div id="receipt"></div></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Darwin-OP console for computer-use agents, after PyRUA-Skydive's design:
+//   * the agent sees several camera views and clicks a point to get its 3D
+//     coordinates (main view: surface under the cursor; side/top views: a point
+//     on the arm's plane), then sends ONE primitive per command;
+//   * every command returns a receipt: commanded vs. measured hand position,
+//     error, joint angles, joint limits hit;
+//   * the low level is plain inverse kinematics on Darwin's 3-DOF arms, no RL.
+// Frame used everywhere in the UI: torso (MP_BODY) frame, metres,
+//   x = robot forward, y = robot left, z = up.
+// URL: ?task=raise_right_hand (default) | free · ?kp=15&kd=0.3
+// window.__receipts and window.__agentLog keep the run for later evaluation.
+// ---------------------------------------------------------------------------
+const qs = new URLSearchParams(location.search);
+const FREE = qs.get("mode") === "free"; // gravity on, no stand: the robot stands on the floor
+// Walking styles: which engine and its parameters, plus the forward step (mm).
+//  robotis_*: ROBOTIS Walking.cpp; "graceful" = values found by a search in the
+//    headless copy of this sim that scored how calm and upright the walk is.
+//  zmp_*: Team DARwIn / UPennalizers walk (RoboCup 2011 winner on DARwIn-OP).
+//    The torso follows the linear-inverted-pendulum solution for each step.
+const GAIT_STYLES = {
+  robotis_original: { label: "ROBOTIS 기본", engine: "robotis", fwd: 20, params: {} },
+  robotis_graceful: { label: "ROBOTIS 조정", engine: "robotis", fwd: 19, params: {
+    PERIOD_TIME: 555, DSP_RATIO: 0.155, STEP_FB_RATIO: 0.44, Z_MOVE_AMPLITUDE: 17, Y_SWAP_AMPLITUDE: 20, Z_SWAP_AMPLITUDE: 1, PELVIS_OFFSET: 2.7, HIP_PITCH_OFFSET: 6.5, Z_OFFSET: 19, X_OFFSET: 4.5, BALANCE_ANKLE_PITCH_GAIN: 0.01, BALANCE_ANKLE_ROLL_GAIN: 0.097,
+    ARM_SWING_GAIN: 1.2, ARM_ELBOW: 25, ARM_ELBOW_SWING: 0.6, HEAD_LEVEL: 0.8, MOVE_RAMP: 6,
+  } },
+  zmp_original: { label: "RoboCup 우승 걸음", engine: "zmp", fwd: 40, params: { footY: 0.040, stanceLimitY: [0.08, 0.20] } },
+  // found by a search scoring a calm upright torso, long clear steps and straighter knees
+  zmp_graceful: { label: "우승 걸음 + 우아하게", engine: "zmp", fwd: 55, params: {tStep:  0.321,  tZmp:  0.135,  bodyHeight:  0.3,  bodyTilt:  0.094,  stepHeight:  0.047,  phSingle:  [0.246,  0.754],  supportX:  -0.003,  supportY:  -0.006,  footX:  -0.023,  ankleGyroX:  0.013,  ankleGyroY:  0.077,  footY:  0.04,  stanceLimitY:  [0.08,  0.2],  armSwing:  3,  armElbow:  0.44,  headLevel:  0.8} },
+  // like DrGuero2001's "natural walking" videos: heel strike, toe-off, slower steps,
+  // bigger arm swing, and the torso height set each tick so the support knee stays
+  // nearly straight (kneeStance)
+  zmp_heeltoe: { label: "영상 따라 걷기", engine: "zmp", fwd: 109, params: { footY: 0.04, stanceLimitY: [0.08, 0.2], armElbow: 0.44, headLevel: 0.8, velLimitX: [-0.03, 0.15], stanceLimitX: [-0.16, 0.16], tStep: 0.449, tZmp: 0.18, bodyHeight: 0.29, stepHeight: 0.031, supportX: 0.015, supportY: -0.008, footX: 0, ankleGyroX: 0.057, ankleGyroY: 0.142, toeOff: 0.55, heelStrike: 0.363, kneeStance: 0.056, kneeMin: 0.248, heightTau: 0.035, swingZPeak: 0.301, swingXPow: 1.088, armSwing: 8.858, bodyTilt: 0.088, phSingle: [0.305, 0.695], headingGain: 0.6, stopDecel: true, maxRise: 0.05 } },
+};
+let gaitStyle = GAIT_STYLES[qs.get("gait")] ? qs.get("gait") : "zmp_heeltoe";
+const TASK = qs.get("task") || (FREE ? "walk_forward" : "raise_right_hand");
+// Joint gains in gravity mode (N m/rad, N m s/rad) and an MX-28-like torque limit.
+const LEG_GAINS = [Number(qs.get("legkp") || 30), Number(qs.get("legkd") || 0.6)];
+const ARM_GAINS = [8, 0.2];
+const TAU_MAX = Number(qs.get("taumax") || 4);
+const KP = Number(qs.get("kp") || 15);
+const KD = Number(qs.get("kd") || 0.3);
+const SCENE = "darwin/darwin.xml";
+
+const TASKS = {
+  raise_right_hand: "로봇의 오른손을 머리 위로 들어 올려라",
+  free: "자유 조작",
+  walk_forward: "넘어지지 않고 앞으로 30 cm 걸어가라",
+};
+document.getElementById("taskText").textContent = TASKS[TASK] || TASK;
+
+const JOINTS = [
+  "head_pan", "head_tilt",
+  "l_sho_pitch", "l_sho_roll", "l_el",
+  "r_sho_pitch", "r_sho_roll", "r_el",
+  "l_hip_yaw", "l_hip_roll", "l_hip_pitch", "l_knee", "l_ank_pitch", "l_ank_roll",
+  "r_hip_yaw", "r_hip_roll", "r_hip_pitch", "r_knee", "r_ank_pitch", "r_ank_roll",
+];
+const HOME = { l_sho_roll: 1.2, r_sho_roll: 1.2, l_hip_roll: -0.5, r_hip_roll: 0.45 };
+const homeValue = (j) => (j in HOME ? HOME[j] : 0);
+const targets = Object.fromEntries(JOINTS.map((j) => [j, homeValue(j)]));
+
+// Hand tip in the forearm body frame (end of the forearm, about 12 cm from the elbow).
+const ARMS = {
+  right: { last: "MP_ARM_LOW_R", joints: ["r_sho_pitch", "r_sho_roll", "r_el"], tip: [0.12, -0.016, 0] },
+  left:  { last: "MP_ARM_LOW_L", joints: ["l_sho_pitch", "l_sho_roll", "l_el"], tip: [0.12, 0.016, 0] },
+};
+
+// ---------------- small vector / quaternion helpers (MuJoCo quat = w,x,y,z) ----
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = (a) => Math.hypot(a[0], a[1], a[2]);
+const unit = (a) => scale(a, 1 / (norm(a) || 1));
+function qmul(a, b) {
+  return [
+    a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+    a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+    a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+    a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+  ];
+}
+const qconj = (q) => [q[0], -q[1], -q[2], -q[3]];
+function qrot(q, v) {
+  const r = qmul(qmul(q, [0, v[0], v[1], v[2]]), qconj(q));
+  return [r[1], r[2], r[3]];
+}
+const qz = (a) => [Math.cos(a / 2), 0, 0, Math.sin(a / 2)];
+const fmt = (v, d = 3) => "[" + v.map((x) => x.toFixed(d)).join(", ") + "]";
+
+// ---------------- kinematics from the MJCF -----------------------------------
+let XML_DOC = null;
+const RANGE = {};
+function chainTo(bodyName) {
+  const el = XML_DOC.querySelector(`body[name="${bodyName}"]`);
+  const chain = [];
+  for (let b = el; b && b.getAttribute("name") !== "MP_BODY"; b = b.parentElement.closest("body")) {
+    const num = (s, d) => (s ? s.trim().split(/\s+/).map(Number) : d);
+    const j = b.querySelector(":scope > joint");
+    chain.unshift({
+      name: b.getAttribute("name"),
+      pos: num(b.getAttribute("pos"), [0, 0, 0]),
+      quat: num(b.getAttribute("quat"), [1, 0, 0, 0]),
+      joint: j ? j.getAttribute("name") : null,
+    });
+  }
+  return chain;
+}
+function buildKinematics(xmlText) {
+  XML_DOC = new DOMParser().parseFromString(xmlText, "application/xml");
+  for (const j of XML_DOC.querySelectorAll("joint[name][range]")) {
+    RANGE[j.getAttribute("name")] = j.getAttribute("range").trim().split(/\s+/).map(Number);
+  }
+  for (const a of Object.values(ARMS)) a.chain = chainTo(a.last);
+}
+// Hand tip in the torso frame. All Darwin joints rotate about their body z axis.
+function fk(arm, q, upTo = null) {
+  const A = ARMS[arm];
+  let p = [0, 0, 0], R = [1, 0, 0, 0];
+  for (const b of A.chain) {
+    p = add(p, qrot(R, b.pos));
+    R = qmul(R, b.quat);
+    if (b.joint) R = qmul(R, qz(q[A.joints.indexOf(b.joint)]));
+    if (upTo === b.name) return p;
+  }
+  return add(p, qrot(R, A.tip));
+}
+const clampJ = (name, v) => Math.min(RANGE[name][1], Math.max(RANGE[name][0], v));
+
+// Damped least squares, position only, joint limits clamped.
+function dls(arm, q, target, iters) {
+  const A = ARMS[arm];
+  q = q.map((v, i) => clampJ(A.joints[i], v));
+  for (let it = 0; it < iters; it++) {
+    const e = sub(target, fk(arm, q));
+    if (norm(e) < 3e-4) break;
+    const J = [0, 1, 2].map((i) => {
+      const dq = q.slice(); dq[i] += 1e-4;
+      return scale(sub(fk(arm, dq), fk(arm, q)), 1e4); // column i
+    });
+    // dq = J^T (J J^T + l^2 I)^-1 e
+    const M = [0, 1, 2].map((r) => [0, 1, 2].map((c) =>
+      J[0][r] * J[0][c] + J[1][r] * J[1][c] + J[2][r] * J[2][c] + (r === c ? 1e-4 : 0)));
+    const y = solve3(M, e);
+    let dq = J.map((col) => dot(col, y));
+    const m = Math.max(...dq.map(Math.abs));
+    if (m > 0.25) dq = dq.map((v) => (v * 0.25) / m);
+    q = q.map((v, i) => clampJ(A.joints[i], v + dq[i]));
+  }
+  return q;
+}
+
+// 1) Follow the straight line from the current hand position in 1 cm steps, so
+//    the arm moves continuously and stops where the line leaves the workspace.
+// 2) Only if that does not reach the target, search other arm configurations;
+//    a reconfiguration is used only when it actually reaches the target.
+const REACH_TOL = 0.003;
+function ik(arm, target, q0) {
+  const A = ARMS[arm];
+  const p0 = fk(arm, q0);
+  const n = Math.max(1, Math.ceil(norm(sub(target, p0)) / 0.01));
+  let q = q0.slice();
+  for (let k = 1; k <= n; k++) q = dls(arm, q, add(p0, scale(sub(target, p0), k / n)), 40);
+  q = dls(arm, q, target, 150);
+  let best = { q, err: norm(sub(target, fk(arm, q))), mode: "continuous" };
+
+  if (best.err >= REACH_TOL) {
+    const starts = [A.joints.map(homeValue)];
+    for (const p of [-2.5, -1.2, 0, 1.2, 2.5]) for (const r of [-1.2, 0.3, 1.2]) {
+      starts.push([p, r, arm === "right" ? 0.8 : -0.8]);
+    }
+    const cands = starts.map((s) => {
+      const qa = dls(arm, s, target, 150);
+      return { q: qa, err: norm(sub(target, fk(arm, qa))),
+               move: qa.reduce((acc, v, i) => acc + Math.abs(v - q0[i]), 0) };
+    });
+    const reach = cands.filter((c) => c.err < REACH_TOL).sort((a, b) => a.move - b.move);
+    if (reach.length) {
+      best = { ...reach[0], mode: "reconfigured" };
+    } else {
+      // Out of reach: go to the nearest reachable point. Keep the continuous
+      // result unless another configuration gets at least 5 mm closer.
+      const near = cands.sort((a, b) => a.err - b.err)[0];
+      best = near.err < best.err - 0.005 ? { ...near, mode: "nearest" } : { ...best, mode: "nearest" };
+    }
+  }
+  best.limited = best.q.map((v, i) => {
+    const [lo, hi] = RANGE[A.joints[i]];
+    return Math.abs(v - lo) < 1e-3 || Math.abs(v - hi) < 1e-3 ? A.joints[i] : null;
+  }).filter(Boolean);
+  return best;
+}
+function solve3(M, b) {
+  const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
+    - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
+    + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const D = det(M);
+  return [0, 1, 2].map((i) => det(M.map((row, r) => row.map((v, c) => (c === i ? b[r] : v)))) / D);
+}
+
+// ---------------- viewer RPC --------------------------------------------------
+const sim = document.getElementById("sim");
+let rpcId = 0;
+const pending = new Map();
+function post(msg) { sim.contentWindow.postMessage(msg, "*"); }
+function rpc(type, fields = {}) {
+  const requestId = "c" + ++rpcId;
+  return new Promise((resolve, reject) => {
+    pending.set(requestId, { resolve, reject });
+    post({ type, requestId, ...fields });
+    setTimeout(() => { if (pending.delete(requestId)) reject(new Error(type + " timeout")); }, 4000);
+  });
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------------- robot state -------------------------------------------------
+let torso = { pos: [0, 0, 0.45], quat: [1, 0, 0, 0] };
+let measured = {};          // joint -> angle
+let headTopZ = null;        // robot frame
+let selected = null;        // robot frame point
+let busy = false;
+let step = 0.04;
+let focus = "right";
+const toRobot = (w) => qrot(qconj(torso.quat), sub(w, torso.pos));
+const toWorld = (r) => add(torso.pos, qrot(torso.quat, r));
+const armQ = (arm, src) => ARMS[arm].joints.map((j) => src[j]);
+
+async function refresh() {
+  const [b, s] = await Promise.all([
+    rpc("GET_BODIES", { names: ["MP_BODY", "MP_HEAD", "MP_ARM_LOW_R", "MP_ARM_LOW_L"] }),
+    rpc("GET_STATE"),
+  ]);
+  torso = b.bodies.MP_BODY;
+  for (const [k, v] of Object.entries(s.joints)) measured[k] = v.val;
+  headTopZ = toRobot(b.bodies.MP_HEAD.pos)[2] + 0.045;
+  return b;
+}
+
+const t0 = performance.now();
+window.__receipts = [];
+window.__agentLog = [];
+let successSince = null, succeeded = false;
+
+function handsNow() {
+  return { right: fk("right", armQ("right", measured)), left: fk("left", armQ("left", measured)) };
+}
+let walkStart = null; // torso position when the robot was set on its feet
+function torsoTiltDeg(q) { return (Math.acos(Math.min(1, 1 - 2 * (q[1] * q[1] + q[2] * q[2]))) * 180) / Math.PI; }
+function torsoYawDeg(q) { return (Math.atan2(2 * (q[0] * q[3] + q[1] * q[2]), 1 - 2 * (q[2] * q[2] + q[3] * q[3])) * 180) / Math.PI; }
+function fallen() { return torso.pos[2] < 0.2 || torsoTiltDeg(torso.quat) > 50; }
+function checkTask() {
+  if (headTopZ === null) return;
+  let ok;
+  if (TASK === "walk_forward") ok = walkStart && !fallen() && torso.pos[0] - walkStart[0] >= 0.3;
+  else if (TASK === "raise_right_hand") ok = handsNow().right[2] > headTopZ + 0.02;
+  else return;
+  if (ok && successSince === null) successSince = performance.now();
+  if (!ok) successSince = null;
+  if (successSince !== null && performance.now() - successSince > 500) succeeded = true;
+  const badge = document.getElementById("badge");
+  badge.textContent = succeeded ? "Success" : ok ? "조건 충족 중…" : "진행 중";
+  badge.className = succeeded ? "ok" : "";
+}
+function renderState() {
+  const h = handsNow();
+  const lines = [
+    `오른손 ${fmt(h.right)}  (지시 ${fmt(fk("right", armQ("right", targets)))})`,
+    `왼손   ${fmt(h.left)}  (지시 ${fmt(fk("left", armQ("left", targets)))})`,
+    `머리 꼭대기 z ≈ ${headTopZ?.toFixed(3)}`,
+    ...(FREE ? [`몸통 위치(세계) ${fmt(torso.pos)}  기울기 ${torsoTiltDeg(torso.quat).toFixed(1)}°  방향 ${torsoYawDeg(torso.quat).toFixed(1)}°${fallen() ? "  ⚠ 넘어짐" : ""}`] : []),
+    `선택점 ${selected ? fmt(selected) : "없음 (화면을 클릭)"}`,
+    `오른팔 관절 ${fmt(armQ("right", measured), 2)}  왼팔 ${fmt(armQ("left", measured), 2)}`,
+  ];
+  document.getElementById("stateBox").textContent = lines.join("\n");
+}
+function updateMarkers() {
+  const h = handsNow();
+  const markers = [
+    { pos: toWorld(h.right), color: "#ff3b30", radius: 0.01 },
+    { pos: toWorld(h.left), color: "#2f7bff", radius: 0.01 },
+  ];
+  if (selected) markers.push({ pos: toWorld(selected), color: "#ffd60a", radius: 0.012 });
+  post({ type: "SET_MARKERS", markers });
+}
+
+// ---------------- side & top camera views --------------------------------------
+const VIEWS = {
+  side: { el: document.getElementById("viewSide"), off: [0, -0.9, 0], fov: 40, up: [0, 0, 1] },
+  top: { el: document.getElementById("viewTop"), off: [0, 0, 1.0], fov: 40, up: [1, 0, 0] },
+};
+function viewCam(v) {
+  return { position: add(torso.pos, v.off), target: torso.pos, up: v.up, fov: v.fov, width: 400, height: 300 };
+}
+async function renderViews() {
+  const cams = [viewCam(VIEWS.side), viewCam(VIEWS.top)];
+  const r = await rpc("RENDER_VIEW", { views: cams });
+  VIEWS.side.el.src = r.images[0];
+  VIEWS.top.el.src = r.images[1];
+}
+// Pixel -> world ray, then intersect with a plane in the torso frame.
+function pixelRay(cam, u, v) {
+  const f = unit(sub(cam.target, cam.position));
+  const r = unit(cross(f, cam.up));
+  const up = cross(r, f);
+  const t = Math.tan((cam.fov * Math.PI) / 360);
+  const x = 2 * u - 1, y = 1 - 2 * v;
+  return { o: cam.position, d: unit(add(f, add(scale(r, x * t * (cam.width / cam.height)), scale(up, y * t)))) };
+}
+function onViewClick(name, ev) {
+  const img = ev.currentTarget;
+  const rect = img.getBoundingClientRect();
+  // object-fit: contain -> find the drawn image box
+  const ar = 400 / 300, boxAr = rect.width / rect.height;
+  const w = boxAr > ar ? rect.height * ar : rect.width;
+  const h = boxAr > ar ? rect.height : rect.width / ar;
+  const u = (ev.clientX - rect.left - (rect.width - w) / 2) / w;
+  const v = (ev.clientY - rect.top - (rect.height - h) / 2) / h;
+  if (u < 0 || u > 1 || v < 0 || v > 1) return;
+  const ray = pixelRay(viewCam(VIEWS[name]), u, v);
+  const o = toRobot(ray.o), d = qrot(qconj(torso.quat), ray.d);
+  let axis, value;
+  if (name === "side") { axis = 1; value = fk(focus, [0, 0, 0], ARMS[focus].chain[0].name)[1]; } // shoulder plane
+  else { axis = 2; value = fk(focus, armQ(focus, targets))[2]; }                                   // hand height
+  const s = (value - o[axis]) / d[axis];
+  setSelected(add(o, scale(d, s)), `${name === "side" ? "옆" : "위"} 화면 클릭`);
+}
+VIEWS.side.el.addEventListener("click", (e) => onViewClick("side", e));
+VIEWS.top.el.addEventListener("click", (e) => onViewClick("top", e));
+
+function setSelected(p, how) {
+  selected = p;
+  receipt({ cmd: `select(${fmt(p)})`, status: "SELECTED", note: how }, "ok");
+  updateMarkers();
+  renderState();
+}
+
+// ---------------- motion ------------------------------------------------------
+function gainTable() {
+  const g = {};
+  for (const j of JOINTS) g[j] = /hip|knee|ank/.test(j) ? LEG_GAINS : ARM_GAINS;
+  return g;
+}
+function sendTargets() {
+  const msg = { type: "SET_JOINT_TARGETS_PD", enabled: true, targets: { ...targets }, kp: KP, kd: KD };
+  if (FREE) { msg.gains = gainTable(); msg.tauMax = TAU_MAX; }
+  post(msg);
+}
+async function moveJoints(goal) {
+  const start = { ...targets };
+  const span = Math.max(0, ...Object.keys(goal).map((j) => Math.abs(goal[j] - start[j])));
+  const dur = Math.min(1500, Math.max(300, (span / 2.0) * 1000));
+  const t1 = performance.now();
+  for (;;) {
+    const a = Math.min(1, (performance.now() - t1) / dur);
+    for (const j of Object.keys(goal)) targets[j] = start[j] + (goal[j] - start[j]) * a;
+    sendTargets();
+    if (a >= 1) break;
+    await sleep(33);
+  }
+  // Let PD settle before measuring: wait until the moved joints are still
+  // (or 2 s pass, e.g. when an arm is pushing against the body).
+  const t2 = performance.now();
+  for (;;) {
+    await sleep(150);
+    const s = await rpc("GET_STATE");
+    const still = Object.keys(goal).every((j) => Math.abs(s.joints[j]?.vel ?? 0) < 0.15);
+    if (still || performance.now() - t2 > 2000) break;
+  }
+  await refresh();
+}
+async function armTo(arm, target) {
+  const A = ARMS[arm];
+  const q0 = armQ(arm, targets);
+  const sol = ik(arm, target, q0);
+  const goal = Object.fromEntries(A.joints.map((j, i) => [j, sol.q[i]]));
+  await moveJoints(goal);
+  const reached = fk(arm, armQ(arm, measured));
+  const commanded = fk(arm, sol.q);
+  return {
+    arm, target_m: target, commanded_m: commanded, measured_m: reached,
+    ik: sol.mode,
+    ik_error_mm: +(sol.err * 1000).toFixed(1),
+    tracking_error_mm: +(norm(sub(reached, commanded)) * 1000).toFixed(1),
+    status: sol.err > 0.005 ? "UNREACHABLE_NEAREST" : norm(sub(reached, commanded)) > 0.015 ? "BLOCKED" : "SUCCESS",
+    joints: Object.fromEntries(A.joints.map((j) => [j, +measured[j].toFixed(3)])),
+    at_limit: sol.limited,
+    ...(sol.err > 0.005 ? { hint: `목표가 팔 길이 밖: 가장 가까운 점 ${fmt(commanded)}까지 감. 어깨에서 손끝까지 최대 약 0.19 m` } : {}),
+    ...(norm(sub(reached, commanded)) > 0.015 ? { hint2: "지시 위치와 실제 위치가 1.5 cm 이상 다름: 몸이나 다른 팔에 걸렸을 수 있음" } : {}),
+  };
+}
+
+// ---------------- primitives (one per command) -----------------------------------
+const PRIMS = {
+  async state() {
+    await refresh();
+    const h = handsNow();
+    return { status: "SUCCESS", right_hand_m: h.right, left_hand_m: h.left, head_top_z_m: headTopZ,
+             selected_m: selected, task_success: succeeded };
+  },
+  async home(arm = "both") {
+    const arms = arm === "both" ? ["right", "left"] : [arm];
+    if (!arms.every((a) => ARMS[a])) throw new Error("arm must be 'right', 'left' or 'both'");
+    const goal = {};
+    for (const a of arms) for (const j of ARMS[a].joints) goal[j] = homeValue(j);
+    await moveJoints(goal);
+    return { status: "SUCCESS", arm };
+  },
+  async move_to(xyz, arm = "right") {
+    if (!ARMS[arm]) throw new Error("arm must be 'right' or 'left'");
+    if (!Array.isArray(xyz) || xyz.length !== 3 || !xyz.every(Number.isFinite)) throw new Error("xyz must be [x, y, z] in metres");
+    return armTo(arm, xyz);
+  },
+  async move_by(dxyz, arm = "right") {
+    if (!ARMS[arm]) throw new Error("arm must be 'right' or 'left'");
+    if (!Array.isArray(dxyz) || dxyz.length !== 3 || !dxyz.every(Number.isFinite)) throw new Error("dxyz must be [dx, dy, dz] in metres");
+    return armTo(arm, add(fk(arm, armQ(arm, targets)), dxyz));
+  },
+  async select(xyz) {
+    if (!Array.isArray(xyz) || xyz.length !== 3) throw new Error("xyz must be [x, y, z]");
+    setSelected(xyz.map(Number), "명령");
+    return { status: "SUCCESS", selected_m: selected };
+  },
+  // Walk with Darwin's stock gait. x, y in mm per step, a in degrees per step.
+  async walk(x = 20, y = 0, a = 0, seconds = 3) {
+    if (!FREE) throw new Error("거치대 모드에서는 걸을 수 없음: 주소에 ?mode=free 를 붙여 열기");
+    if (Math.abs(x) > 130 || Math.abs(y) > 40 || Math.abs(a) > 25 || !(seconds > 0 && seconds <= 20)) {
+      throw new Error("범위: |x| ≤ 130 mm, |y| ≤ 40 mm, |a| ≤ 25°, 0 < seconds ≤ 20");
+    }
+    await refresh();
+    if (fallen()) throw new Error("넘어진 상태: 먼저 stand()");
+    const p0 = torso.pos.slice(), yaw0 = torsoYawDeg(torso.quat);
+    const s0 = await rpc("WALK_STATUS");
+    await rpc("WALK_COMMAND", { action: "start", x, y, a });
+    // Durations count simulation time: a busy or background tab runs the
+    // physics slower than real time. The wall-clock limits only stop a stall.
+    let fell = false;
+    const t1 = performance.now(), simGone = async () => (await rpc("WALK_STATUS")).simTime - s0.simTime;
+    while ((await simGone()) < seconds && performance.now() - t1 < seconds * 20000 + 5000) {
+      await sleep(100); await refresh();
+      if (fallen()) { fell = true; break; }
+    }
+    await rpc("WALK_COMMAND", { action: "stop" });
+    const t2 = performance.now();
+    while (!fell && performance.now() - t2 < 30000) {
+      await sleep(100); await refresh();
+      if (fallen()) fell = true;
+      if (!(await rpc("WALK_STATUS")).running) break;
+    }
+    await sleep(300); await refresh();
+    if (fallen()) fell = true;
+    const s1 = await rpc("WALK_STATUS");
+    const d = sub(torso.pos, p0), c = Math.cos((yaw0 * Math.PI) / 180), sn = Math.sin((yaw0 * Math.PI) / 180);
+    return {
+      status: fell ? "FELL" : "SUCCESS",
+      moved_forward_m: +(c * d[0] + sn * d[1]).toFixed(3),
+      moved_left_m: +(-sn * d[0] + c * d[1]).toFixed(3),
+      turned_deg: +(torsoYawDeg(torso.quat) - yaw0).toFixed(1),
+      sim_seconds: +(s1.simTime - s0.simTime).toFixed(2),
+      torso_tilt_deg: +torsoTiltDeg(torso.quat).toFixed(1),
+      leg_ik_error_mm: s1.ik_err_mm,
+      ...(fell ? { hint: "넘어짐: stand() 로 다시 세운 뒤 더 작은 보폭(x)으로" } : {}),
+    };
+  },
+  // Play a retargeted Mixamo motion (agent-test/motions/<name>.json) and wait for it.
+  async motion(name) {
+    if (!FREE) throw new Error("거치대 모드에서는 동작을 재생하지 않음: 주소에 ?mode=free 를 붙여 열기");
+    const info = MOTIONS.find((m) => m.name === name);
+    if (!info) throw new Error(`없는 동작: ${name} (목록은 오른쪽 '동작' 상자)`);
+    await refresh();
+    if (fallen()) throw new Error("넘어진 상태: 먼저 stand()");
+    const motion = await (await fetch(`motions/${name}.json`)).json();
+    const p0 = torso.pos.slice();
+    await rpc("MOTION_PLAY", { motion, xml: RAW_XML, options: { end: { ...standTargets } } });
+    document.getElementById("motionInfo").textContent = `${info.label} 재생 중 (${info.duration}초)`;
+    let fell = false, st = null, timedOut = true;
+    const t1 = performance.now();
+    while (performance.now() - t1 < (info.duration + 3) * 20000) {
+      await sleep(150); await refresh();
+      if (fallen()) { fell = true; break; }
+      st = await rpc("MOTION_STATUS");
+      if (!st.active || st.finished) { timedOut = false; break; }
+    }
+    if (fell || timedOut) await rpc("MOTION_STOP").catch(() => {}); // stop driving the joints
+    await sleep(300); await refresh();
+    if (fallen()) fell = true;
+    const status = fell ? "FELL" : timedOut ? "TIMEOUT" : st?.stopped ? "STOPPED" : "SUCCESS";
+    document.getElementById("motionInfo").textContent = `${info.label}: ${{ FELL: "넘어짐", TIMEOUT: "시간 초과", STOPPED: "중간에 멈춤", SUCCESS: "끝" }[status]}`;
+    return {
+      status, motion: name, label: info.label, seconds: info.duration,
+      drift_m: +Math.hypot(torso.pos[0] - p0[0], torso.pos[1] - p0[1]).toFixed(3),
+      torso_tilt_deg: +torsoTiltDeg(torso.quat).toFixed(1),
+      ...(fell ? { hint: "넘어짐: stand() 로 다시 세우기" } : {}),
+    };
+  },
+  async stand() {
+    if (!FREE) throw new Error("거치대 모드에서는 필요 없음");
+    await placeStanding();
+    return { status: "SUCCESS", torso_m: torso.pos };
+  },
+  async finish(status = "success", summary = "") {
+    return { status: "FINISHED", reported: status, summary, task_success: succeeded };
+  },
+};
+
+// Parse exactly one call such as move_to([0.1, -0.06, 0.2], arm='right').
+function parseCommand(text) {
+  const m = text.trim().replace(/;\s*$/, "").match(/^([a-z_]+)\s*\(([\s\S]*)\)$/);
+  if (!m) throw new Error("한 번에 함수 호출 하나만: 예) move_to([0.05,-0.06,0.25], 'right')");
+  if (!PRIMS[m[1]]) throw new Error(`알 수 없는 명령 ${m[1]} · 가능: ${Object.keys(PRIMS).join(", ")}`);
+  const argText = m[2].replace(/\b[a-z_]+\s*=\s*/g, "").replace(/'/g, '"');
+  const args = argText.trim() ? JSON.parse("[" + argText + "]") : [];
+  return { name: m[1], args };
+}
+
+function receipt(r, cls) {
+  const t = +((performance.now() - t0) / 1000).toFixed(1);
+  const rec = { t, ...r };
+  window.__receipts.push(rec);
+  const div = document.createElement("pre");
+  div.className = cls;
+  const pretty = Object.entries(rec).map(([k, v]) =>
+    `${k}: ${Array.isArray(v) && v.every((x) => typeof x === "number") ? fmt(v) : typeof v === "object" ? JSON.stringify(v) : v}`).join("\n");
+  div.textContent = pretty + "\n";
+  const box = document.getElementById("receipt");
+  box.prepend(div);
+  while (box.children.length > 30) box.lastChild.remove();
+}
+
+async function run(text) {
+  if (busy) { receipt({ cmd: text, status: "REJECTED", error: "이전 명령 실행 중" }, "err"); return; }
+  busy = true;
+  const t1 = performance.now();
+  window.__agentLog.push({ t: (t1 - t0) / 1000, cmd: text });
+  try {
+    const { name, args } = parseCommand(text);
+    const r = await PRIMS[name](...args);
+    r.elapsed_ms = Math.round(performance.now() - t1);
+    receipt({ cmd: text, ...r }, r.status === "SUCCESS" || r.status === "FINISHED" ? "ok" : "warn");
+  } catch (e) {
+    receipt({ cmd: text, status: "ERROR", error: e.message }, "err");
+  } finally {
+    busy = false;
+    checkTask(); renderState(); updateMarkers();
+    renderViews().catch(() => {});
+  }
+}
+
+// ---------------- UI wiring -----------------------------------------------------
+document.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => {
+  step = Number(b.dataset.step);
+  document.querySelectorAll("[data-step]").forEach((x) => x.classList.toggle("on", x === b));
+});
+document.querySelectorAll("[data-focus]").forEach((b) => b.onclick = () => {
+  focus = b.dataset.focus;
+  document.querySelectorAll("[data-focus]").forEach((x) => x.classList.toggle("on", x === b));
+});
+document.querySelectorAll(".pad[data-arm]").forEach((pad) => {
+  const arm = pad.dataset.arm;
+  pad.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => {
+    const d = b.dataset.d.split(",").map((v) => Number(v) * step);
+    run(`move_by([${d.join(", ")}], '${arm}')`);
+  });
+  pad.querySelector("[data-sel]").onclick = () => {
+    if (!selected) { receipt({ cmd: "move_to(선택점)", status: "ERROR", error: "선택점 없음: 먼저 화면을 클릭" }, "err"); return; }
+    run(`move_to([${selected.map((v) => v.toFixed(3)).join(", ")}], '${arm}')`);
+  };
+  pad.querySelector("[data-home]").onclick = () => run(`home('${arm}')`);
+});
+if (FREE) document.getElementById("walkBox").style.display = "";
+document.querySelectorAll("[data-walk]").forEach((b) => b.onclick = () => run(`walk(${b.dataset.walk === "fwd" ? GAIT_STYLES[gaitStyle].fwd + ",0,0" : b.dataset.walk}, 3)`));
+document.getElementById("btnStand").onclick = () => run("stand()");
+document.getElementById("gaitButtons").innerHTML = Object.entries(GAIT_STYLES).map(([k, v]) => `<button data-gait="${k}">${v.label}</button>`).join("");
+function showGait() { document.querySelectorAll("[data-gait]").forEach((b) => b.classList.toggle("on", b.dataset.gait === gaitStyle)); }
+document.querySelectorAll("[data-gait]").forEach((b) => b.onclick = () => { gaitStyle = b.dataset.gait; showGait(); run("stand()"); });
+showGait();
+if (FREE) {
+  document.getElementById("motionBox").style.display = "";
+  let motionCat = null;
+  const renderMotions = () => {
+    const cats = [...new Set(MOTIONS.map((m) => m.categoryLabel))];
+    motionCat = motionCat ?? cats[0];
+    document.getElementById("motionCats").innerHTML = cats.map((c) => `<button data-mcat="${c}" class="${c === motionCat ? "on" : ""}">${c} <small>${MOTIONS.filter((m) => m.categoryLabel === c).length}</small></button>`).join("");
+    document.querySelectorAll("[data-mcat]").forEach((b) => b.onclick = () => { motionCat = b.dataset.mcat; renderMotions(); });
+    document.getElementById("motionList").innerHTML = MOTIONS.filter((m) => m.categoryLabel === motionCat)
+      .map((m) => `<button data-motion="${m.name}" title="${m.name} · ${m.duration}초${m.speed < 1 ? ` · ${m.speed}배속` : ""}">${m.label} <small>${m.duration}s</small></button>`).join("");
+    document.querySelectorAll("[data-motion]").forEach((b) => b.onclick = () => run(`motion('${b.dataset.motion}')`));
+  };
+  fetch("motions/index.json").then((r) => r.json()).then((list) => { MOTIONS = list; renderMotions(); })
+    .catch(() => { document.getElementById("motionInfo").textContent = "동작 목록 없음 (motions/index.json)"; });
+  document.getElementById("btnMotionStop").onclick = () => rpc("MOTION_STOP").then(() => { document.getElementById("motionInfo").textContent = "멈춤: 선 자세로 돌아감"; });
+}
+document.getElementById("btnState").onclick = () => run("state()");
+document.getElementById("btnHome").onclick = () => run("home('both')");
+document.getElementById("btnReset").onclick = () => (FREE ? run("stand()") : resetPose());
+document.getElementById("cmdForm").onsubmit = (e) => {
+  e.preventDefault();
+  const c = document.getElementById("cmd");
+  if (c.value.trim()) run(c.value);
+  c.select();
+};
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "s" || e.key === "S") run("state()");
+  if (e.key === "h" || e.key === "H") run("home('both')");
+});
+
+// ---------------- boot ----------------------------------------------------------
+function resetPose() {
+  for (const j of JOINTS) targets[j] = homeValue(j);
+  post({ type: "SET_JOINT_POSE", targets: { ...targets }, rootPose: false, zeroVelocity: true });
+  sendTargets();
+  post({ type: "RESUME" });
+  succeeded = false; successSince = null;
+}
+
+let RAW_XML = null;
+let standTargets = {};   // the walking stance, where a motion blends back to
+let MOTIONS = [];        // agent-test/motions/index.json
+// Gravity mode: put Darwin on its feet in the walking engine's stance pose.
+async function placeStanding() {
+  post({ type: "PAUSE" });
+  await rpc("WALK_COMMAND", { action: "off" }).catch(() => {});
+  // +swing = hand forward, for each arm
+  const armSign = {};
+  for (const arm of ["right", "left"]) {
+    const q = ARMS[arm].joints.map(homeValue), q2 = q.slice(); q2[0] += 0.2;
+    armSign[arm] = fk(arm, q2)[0] > fk(arm, q)[0] ? 1 : -1;
+  }
+  const style = GAIT_STYLES[gaitStyle], params = style.params;
+  const init = await rpc("WALK_INIT", { xml: RAW_XML, armSign, params, engine: style.engine });
+  for (const j of JOINTS) targets[j] = homeValue(j);
+  Object.assign(targets, init.stance);
+  standTargets = { ...targets };
+  // the stance leans the torso forward by hip_pitch_offset
+  const lean = style.engine === "zmp" ? (params.bodyTilt ?? (20 * Math.PI) / 180) : ((params.HIP_PITCH_OFFSET ?? 13) * Math.PI) / 180;
+  const quat = [Math.cos(lean / 2), 0, Math.sin(lean / 2), 0];
+  await rpc("SET_JOINT_POSE", { targets: { ...targets }, rootPose: { pos: [0, 0, 0.5], quat }, zeroVelocity: true });
+  const b = await rpc("GET_BODIES", { names: ["MP_ANKLE2_R", "MP_ANKLE2_L"] });
+  const ankleZ = Math.min(b.bodies.MP_ANKLE2_R.pos[2], b.bodies.MP_ANKLE2_L.pos[2]);
+  const z = 0.5 - ankleZ + 0.0335 + 0.002; // ankle axis to sole: 33.5 mm (ROBOTIS ANKLE_LENGTH)
+  await rpc("SET_JOINT_POSE", { targets: { ...targets }, rootPose: { pos: [0, 0, z], quat }, zeroVelocity: true });
+  sendTargets();
+  await rpc("WALK_COMMAND", { action: "hold" });
+  post({ type: "RESUME" });
+  succeeded = false; successSince = null;
+  await sleep(800);
+  await refresh();
+  walkStart = torso.pos.slice();
+}
+
+async function loadScene() {
+  const dir = SCENE.slice(0, SCENE.lastIndexOf("/") + 1);
+  let xmlText = await (await fetch("/mjcf/" + SCENE)).text();
+  buildKinematics(xmlText);
+  RAW_XML = xmlText;
+  // Gravity mode: a plane floor. The model's floor is a cylinder, and MuJoCo
+  // makes a single contact between a mesh foot and a cylinder, so each foot
+  // would rest on one point and tip over; a plane gives the sole several.
+  // The old cylinder stays as a visual only (the viewer does not draw planes).
+  // Leg collision meshes: in this MJCF they overlap the torso, the other leg
+  // and their own non-adjacent links at the walking stance (the real robot's
+  // parts do not touch there), so the contacts push the legs around: holding
+  // the stance took 7 Nm at the hip instead of 0.3 Nm. Legs (contype 2,
+  // conaffinity 0) therefore touch only the floor (conaffinity 3); arms,
+  // torso and head still collide with each other.
+  if (FREE) {
+    xmlText = xmlText
+      .replace(/(<geom type="mesh"[^>]*mesh="(?:pelvis|thigh1|thigh2|tibia|ankle1|ankle2)_[lr]_coll")/g, '$1 contype="2" conaffinity="0"')
+      .replace('<geom name="floor" type="cylinder" size="5 0.05" pos="0 0 -0.05" material="grid" condim="3"/>',
+        '<geom name="floor" type="plane" size="5 5 0.05" pos="0 0 0" rgba="0 0 0 0" condim="3" contype="1" conaffinity="3"/>\n' +
+        '    <geom name="floor_visual" type="cylinder" size="5 0.05" pos="0 0 -0.05" material="grid" contype="0" conaffinity="0"/>');
+  }
+  // Arm mode: torso on a stand, welded to the world so balance is not part of the task.
+  if (!FREE) xmlText = xmlText
+    .replace('<body name="MP_BODY" pos="0 0 0.35">', '<body name="MP_BODY" pos="0 0 0.45">')
+    .replace("</mujoco>", '  <equality><weld body1="MP_BODY"/></equality>\n</mujoco>');
+  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  const files = [{ path: SCENE, buffer: xmlText }];
+  const names = new Set([...doc.querySelectorAll("mesh[file], texture[file]")].map((n) => n.getAttribute("file").replace(/^\.\//, "")));
+  for (const name of names) {
+    const res = await fetch("/mjcf/" + dir + name);
+    if (!res.ok) throw new Error("missing asset " + name);
+    files.push({ path: dir + name, buffer: await res.arrayBuffer() });
+  }
+  post({ type: "LOAD_SCENE", root: SCENE, files });
+}
+
+let polling = false;
+async function poll() {
+  if (polling || busy) return;
+  polling = true;
+  try { await refresh(); checkTask(); renderState(); updateMarkers(); await renderViews(); }
+  catch { /* scene not ready yet */ }
+  finally { polling = false; }
+}
+
+window.addEventListener("message", (ev) => {
+  const msg = ev.data || {};
+  if (msg.requestId && pending.has(msg.requestId)) {
+    const p = pending.get(msg.requestId);
+    pending.delete(msg.requestId);
+    if (msg.type === "RPC_ERROR") p.reject(new Error(msg.error)); else p.resolve(msg.payload);
+    return;
+  }
+  if (msg.type === "IFRAME_READY") {
+    loadScene().catch((e) => { document.getElementById("stateBox").textContent = "불러오기 실패: " + e.message; });
+  } else if (msg.type === "SCENE_LOADED") {
+    post({ type: "GET_JOINT_INFO" });
+    if (FREE) post({ type: "SET_CAMERA", position: [0.9, 0.45, 0.55], target: [0.1, 0.22, 0] });
+    else post({ type: "SET_CAMERA", position: [0.75, 0.55, 0.4], target: [0, 0.42, 0] });
+    post({ type: "SET_PICK_MODE", enabled: true });
+    setTimeout(async () => {
+      if (FREE) await placeStanding().catch((e) => receipt({ cmd: "stand()", status: "ERROR", error: e.message }, "err"));
+      else resetPose();
+      setInterval(poll, 500);
+    }, 300);
+  } else if (msg.type === "SCENE_PICK") {
+    if (msg.hit) setSelected(toRobot(msg.point), `정면 화면 클릭 · ${msg.body}`);
+  }
+});
+</script>
+</body>
+</html>

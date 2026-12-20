@@ -1,0 +1,16 @@
+{
+  "name": "lie down",
+  "pages": [
+    90
+  ],
+  "variants": [
+    {
+      "page": 90,
+      "file": "by_page/lie_down__p090.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/lie_down__p090.json"
+  }
+}

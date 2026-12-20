@@ -42,3 +42,14 @@ next-env.d.ts
 
 # data
 /data
+
+# secrets
+keys.json
+# logs
+*.log
+.idea/
+
+# walk-lab: its own npm packages; batch outputs except the summary (the motions are published to public/agent-test/motions)
+/walk-lab/node_modules/
+/walk-lab/motions-v*/*
+!/walk-lab/motions-v*/summary.json

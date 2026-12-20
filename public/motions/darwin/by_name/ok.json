@@ -1,0 +1,16 @@
+{
+  "name": "ok",
+  "pages": [
+    2
+  ],
+  "variants": [
+    {
+      "page": 2,
+      "file": "by_page/ok__p002.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/ok__p002.json"
+  }
+}

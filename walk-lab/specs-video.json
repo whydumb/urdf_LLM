@@ -1,0 +1,143 @@
+[
+ {
+  "label": "ROBOTIS 기본 걷기",
+  "short": "ROBOTIS 기본",
+  "engine": "robotis",
+  "params": {},
+  "step": [
+   20,
+   0,
+   0
+  ]
+ },
+ {
+  "label": "RoboCup 우승 걸음 + 우아하게",
+  "short": "우승+우아",
+  "engine": "zmp",
+  "params": {
+   "tStep": 0.321,
+   "tZmp": 0.135,
+   "bodyHeight": 0.3,
+   "bodyTilt": 0.094,
+   "stepHeight": 0.047,
+   "phSingle": [
+    0.246,
+    0.754
+   ],
+   "supportX": -0.003,
+   "supportY": -0.006,
+   "footX": -0.023,
+   "ankleGyroX": 0.013,
+   "ankleGyroY": 0.077,
+   "footY": 0.04,
+   "stanceLimitY": [
+    0.08,
+    0.2
+   ],
+   "armSwing": 3,
+   "armElbow": 0.44,
+   "headLevel": 0.8
+  },
+  "step": [
+   55,
+   0,
+   0
+  ]
+ },
+ {
+  "label": "무릎 펴기 (아까 것, 보폭 작음)",
+  "short": "무릎 펴기",
+  "engine": "zmp",
+  "params": {
+   "tStep": 0.377,
+   "tZmp": 0.193,
+   "bodyHeight": 0.289,
+   "stepHeight": 0.022,
+   "supportX": 0.008,
+   "supportY": 0.001,
+   "footX": -0.009,
+   "ankleGyroX": 0.011,
+   "ankleGyroY": 0.083,
+   "toeOff": 0.406,
+   "heelStrike": 0.3,
+   "kneeStance": 0.228,
+   "kneeMin": 0.285,
+   "heightTau": 0.086,
+   "bodyTilt": 0.1,
+   "phSingle": [
+    0.32,
+    0.68
+   ],
+   "velLimitX": [
+    -0.03,
+    0.08
+   ],
+   "footY": 0.04,
+   "stanceLimitY": [
+    0.08,
+    0.2
+   ],
+   "armSwing": 6,
+   "armElbow": 0.44,
+   "headLevel": 0.8
+  },
+  "step": [
+   47,
+   0,
+   0
+  ]
+ },
+ {
+  "label": "영상 따라 걷기: 긴 보폭 + 곧은 무릎 + 큰 팔",
+  "short": "영상 따라",
+  "engine": "zmp",
+  "params": {
+   "footY": 0.04,
+   "stanceLimitY": [
+    0.08,
+    0.2
+   ],
+   "armElbow": 0.44,
+   "headLevel": 0.8,
+   "velLimitX": [
+    -0.03,
+    0.15
+   ],
+   "stanceLimitX": [
+    -0.16,
+    0.16
+   ],
+   "tStep": 0.449,
+   "tZmp": 0.18,
+   "bodyHeight": 0.29,
+   "stepHeight": 0.031,
+   "supportX": 0.015,
+   "supportY": -0.008,
+   "footX": 0,
+   "ankleGyroX": 0.057,
+   "ankleGyroY": 0.142,
+   "toeOff": 0.55,
+   "heelStrike": 0.363,
+   "kneeStance": 0.056,
+   "kneeMin": 0.248,
+   "heightTau": 0.035,
+   "swingZPeak": 0.301,
+   "swingXPow": 1.088,
+   "armSwing": 8.858,
+   "bodyTilt": 0.088,
+   "phSingle": [
+    0.305,
+    0.695
+   ],
+   "headingGain": 0.6,
+   "stopDecel": true,
+   "maxRise": 0.05
+  },
+  "step": [
+   109,
+   0,
+   0
+  ],
+  "best": true
+ }
+]

@@ -1,0 +1,16 @@
+{
+  "name": "mul1",
+  "pages": [
+    17
+  ],
+  "variants": [
+    {
+      "page": 17,
+      "file": "by_page/mul1__p017.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/mul1__p017.json"
+  }
+}

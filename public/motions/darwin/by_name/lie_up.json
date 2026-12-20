@@ -1,0 +1,16 @@
+{
+  "name": "lie up",
+  "pages": [
+    91
+  ],
+  "variants": [
+    {
+      "page": 91,
+      "file": "by_page/lie_up__p091.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/lie_up__p091.json"
+  }
+}

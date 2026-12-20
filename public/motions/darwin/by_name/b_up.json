@@ -1,0 +1,16 @@
+{
+  "name": "b up",
+  "pages": [
+    11
+  ],
+  "variants": [
+    {
+      "page": 11,
+      "file": "by_page/b_up__p011.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/b_up__p011.json"
+  }
+}

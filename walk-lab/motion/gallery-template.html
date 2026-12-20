@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>다윈 동작 갤러리</title>
+<style>
+  :root { --bg: #f4f1ea; --ink: #2b2a27; --muted: #7a756b; --line: #ddd6c8; --b: #2f6f5e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+  aside { border-right: 1px solid var(--line); overflow-y: auto; padding: 14px 12px; }
+  aside h1 { font-size: 17px; margin: 0 0 4px; }
+  aside p { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; }
+  .cat { margin: 12px 0 4px; font-weight: 650; font-size: 13px; }
+  .cat small { color: var(--muted); font-weight: 400; }
+  .item { display: flex; justify-content: space-between; gap: 6px; width: 100%; text-align: left; border: 0; background: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--ink); }
+  .item:hover { background: #ebe6db; } .item.on { background: var(--ink); color: #fff; }
+  .item small { color: var(--muted); } .item.on small { color: #ddd; }
+  main { display: grid; grid-template-rows: auto 1fr auto auto; min-width: 0; }
+  header { padding: 14px 20px 0; }
+  header h2 { margin: 0; font-size: 19px; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 12.5px; }
+  .stage { position: relative; margin: 8px 20px 0; min-height: 0; }
+  canvas { width: 100%; height: 100%; min-height: 300px; display: block; border-radius: 10px; background: #e9e4d8; }
+  .clock { position: absolute; right: 12px; top: 10px; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 20px; }
+  button.b { font: inherit; border: 1px solid var(--line); background: #fffdf8; border-radius: 8px; padding: 5px 12px; cursor: pointer; color: var(--ink); }
+  button.b.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  input[type=range] { flex: 1; min-width: 160px; accent-color: var(--ink); }
+  .sep { width: 1px; height: 22px; background: var(--line); }
+  .note { margin: 0 20px 14px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>다윈오피 동작 갤러리</h1>
+  <p>Mixamo 사람 동작을 다윈 몸 크기·관절에 맞게 바꾼 뒤, 중력 물리 시뮬(받침대 없음, MX-28 수준 토크 제한)에서 재생한 녹화입니다. 넘어지지 않고, 몸끼리 부딪히지 않는 것만 있습니다 (팔이 몸통·머리·다리에 끼는 프레임은 MuJoCo로 찾아 팔을 빼냈습니다).</p>
+  <div id="list"></div>
+</aside>
+<main>
+  <header><h2 id="title"></h2><div class="sub" id="sub"></div></header>
+  <div class="stage"><canvas id="c"></canvas><span class="clock" id="clock"></span></div>
+  <div class="controls">
+    <button class="b on" id="play">일시정지</button>
+    <button class="b" data-speed="0.25">¼배</button><button class="b" data-speed="0.5">½배</button><button class="b on" data-speed="1">1배</button>
+    <span class="sep"></span>
+    <button class="b on" data-view="quarter">비스듬히</button><button class="b" data-view="side">옆</button><button class="b" data-view="front">정면</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0">
+  </div>
+  <div class="note">걷기 자세에서 1초 동안 동작 첫 자세로 바뀐 뒤 동작을 하고, 1초 동안 걷기 자세로 돌아옵니다. 발을 떼기 전에 체중을 옮길 시간이 모자란 동작은 그 부분을 조금 늘였고, 빠른 동작은 느리게(배속 표시) 재생합니다.</div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const b64i16 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Int16Array(u.buffer); };
+const NB = DATA.bodies.length, FS = NB * 7, DT = DATA.dt;
+let RUNS = [], NF = 1;
+const COLS = 1, ROWSN = 1;
+/*RENDERER*/
+// ---- motion list ----
+const byCat = {};
+for (const m of DATA.motions) (byCat[m.categoryLabel] ??= []).push(m);
+document.getElementById("list").innerHTML = Object.entries(byCat).map(([c, ms]) => `<div class="cat">${c} <small>${ms.length}</small></div>` +
+  ms.map((m) => `<button class="item" data-name="${m.name}"><span>${m.label}</span><small>${m.duration}s${m.speed < 1 ? ` · ${m.speed}배` : ""}</small></button>`).join("")).join("");
+const cache = {};
+async function select(name) {
+  const m = DATA.motions.find((x) => x.name === name);
+  document.querySelectorAll(".item").forEach((b) => b.classList.toggle("on", b.dataset.name === name));
+  document.getElementById("title").textContent = m.label;
+  document.getElementById("sub").textContent = `${m.name} · ${m.duration}초${m.speed < 1 ? ` · 원래보다 ${m.speed}배 느리게` : ""} · 몸통 기울기 오차 ${m.tiltErr}° · 발 미끄러짐 ${m.slipMm} mm`;
+  if (!cache[name]) {
+    const buf = await (await fetch(`motions/rec/${name}.bin`)).arrayBuffer();
+    const q = new Int16Array(buf), f = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) f[i] = (i % 7) < 3 ? q[i] / 1000 : q[i] / 32767; // mm, unit quaternion
+    cache[name] = f;
+  }
+  RUNS = [{ frames: cache[name] }]; NF = cache[name].length / FS; t = 0;
+  history.replaceState(null, "", "#" + name);
+}
+document.querySelectorAll(".item").forEach((b) => b.onclick = () => select(b.dataset.name));
+
+// ---- playback ----
+let playing = true, speed = 1, t = 0, last = performance.now();
+const scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
+function tick(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (RUNS.length) {
+    if (playing) { t += dt * speed; if (t >= (NF - 1) * DT) t = 0; }
+    const fi = Math.min(NF - 1, Math.round(t / DT));
+    render(fi);
+    scrub.value = Math.round((fi / Math.max(1, NF - 1)) * 1000);
+    clock.textContent = `${t.toFixed(2)} s`;
+  }
+  requestAnimationFrame(tick);
+}
+document.getElementById("play").onclick = (e) => { playing = !playing; e.target.textContent = playing ? "일시정지" : "재생"; e.target.classList.toggle("on", playing); };
+document.querySelectorAll("[data-speed]").forEach((b) => b.onclick = () => { speed = +b.dataset.speed; document.querySelectorAll("[data-speed]").forEach((x) => x.classList.toggle("on", x === b)); });
+document.querySelectorAll("[data-view]").forEach((b) => b.onclick = () => { view = b.dataset.view; document.querySelectorAll("[data-view]").forEach((x) => x.classList.toggle("on", x === b)); });
+scrub.oninput = () => { t = (scrub.value / 1000) * (NF - 1) * DT; };
+select(DATA.motions.some((m) => m.name === location.hash.slice(1)) ? location.hash.slice(1) : (DATA.motions.find((m) => m.name === "doing_the_ymca_dance") ?? DATA.motions[0]).name);
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

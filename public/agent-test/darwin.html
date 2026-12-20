@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Darwin body-discovery test</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #111; color: #eee;
+         display: grid; grid-template-columns: 1fr 400px; height: 100vh; }
+  #simWrap { position: relative; overflow: hidden; }
+  #sim { width: 100%; height: 100%; border: 0; }
+  #simWrap.mirror #sim { transform: scaleX(-1); }
+  #side { padding: 12px; overflow-y: auto; border-left: 1px solid #333; }
+  h1 { font-size: 15px; margin: 0 0 6px; }
+  #task { font-size: 14px; background: #1d2a3a; padding: 8px; border-radius: 6px; margin-bottom: 10px; }
+  #grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .row { display: flex; align-items: center; gap: 4px; background: #1c1c1c; border-radius: 6px; padding: 4px 6px; }
+  .row .name { flex: 1; font-family: ui-monospace, monospace; font-size: 13px; }
+  .row button { width: 34px; height: 28px; font-size: 14px; cursor: pointer; border-radius: 5px;
+                border: 1px solid #555; background: #2a2a2a; color: #eee; }
+  .row button:active { background: #446; }
+  .row.flash { outline: 2px solid #ffb000; }
+  #controls { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  #controls button { padding: 6px 10px; cursor: pointer; border-radius: 5px; border: 1px solid #555;
+                     background: #2a2a2a; color: #eee; }
+  #status { margin-top: 10px; font-size: 12px; color: #9a9; white-space: pre-wrap; }
+  #debug { margin-top: 10px; font-size: 11px; color: #888; white-space: pre-wrap; display: none; }
+</style>
+</head>
+<body>
+<div id="simWrap"><iframe id="sim" src="/mujoco/mujoco.html"></iframe></div>
+<div id="side">
+  <h1>관절 버튼 시험</h1>
+  <div id="task">과제: <span id="taskText">(URL의 task= 로 지정)</span></div>
+  <div id="grid"></div>
+  <div id="controls">
+    <button id="resetBtn">처음 자세로</button>
+  </div>
+  <div id="status">시뮬레이터 불러오는 중…</div>
+  <div id="debug"></div>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Body-discovery test for computer-use agents.
+//
+// The page shows the Darwin-OP MuJoCo simulation and 20 joint buttons whose
+// mapping to real joints is shuffled on every load (unless ?seed= is given).
+// An agent must work out from the picture alone which button moves which
+// part of the body.
+//
+// URL options:
+//   task=...    text shown as the task
+//   labels=1    show real joint names on the buttons (the "easy" condition)
+//   mirror=1    mirror the simulation view left-right
+//   seed=N      fixed shuffle, for reproducible runs
+//   step=0.3    radians added per press
+//   debug=1     show the hidden mapping and the press log (for the evaluator)
+//   free=1      robot stands on the floor (default: torso fixed in the air)
+//
+// window.__agentLog holds every press: {t, button, joint, target}.
+// window.__mapping holds the hidden button -> joint mapping.
+// ---------------------------------------------------------------------------
+const qs = new URLSearchParams(location.search);
+const SHOW_LABELS = qs.get("labels") === "1";
+const MIRROR = qs.get("mirror") === "1";
+const DEBUG = qs.get("debug") === "1";
+const FREE = qs.get("free") === "1";
+const STEP = Number(qs.get("step") || 0.3);
+const KP = Number(qs.get("kp") || 15);
+const KD = Number(qs.get("kd") || 0.3);
+const SCENE = "darwin/darwin.xml";
+const CAM_POS = (qs.get("cam") || "0.9,0.6,0.6").split(",").map(Number);
+const CAM_TARGET = [0, 0.32, 0];
+
+const JOINTS = [
+  "head_pan", "head_tilt",
+  "l_sho_pitch", "l_sho_roll", "l_el",
+  "r_sho_pitch", "r_sho_roll", "r_el",
+  "l_hip_yaw", "l_hip_roll", "l_hip_pitch", "l_knee", "l_ank_pitch", "l_ank_roll",
+  "r_hip_yaw", "r_hip_roll", "r_hip_pitch", "r_knee", "r_ank_pitch", "r_ank_roll",
+];
+
+// Joint ranges from darwin.xml, used to clamp targets.
+const RANGE = {
+  head_pan: [-2.618, 2.618], head_tilt: [-1.047, 0.524],
+  l_sho_pitch: [-4.363, 4.363], l_sho_roll: [-1.745, 1.745], l_el: [-2.793, 0],
+  r_sho_pitch: [-4.363, 4.363], r_sho_roll: [-1.745, 1.745], r_el: [0, 2.793],
+  l_hip_yaw: [-0.785, 2.618], l_hip_roll: [-1.047, 0], l_hip_pitch: [-0.524, 1.745],
+  l_knee: [-2.269, 0], l_ank_pitch: [-1.047, 1.047], l_ank_roll: [-0.524, 1.047],
+  r_hip_yaw: [-2.618, 0.785], r_hip_roll: [0, 1.047], r_hip_pitch: [-1.745, 0.524],
+  r_knee: [0, 2.269], r_ank_pitch: [-1.047, 1.047], r_ank_roll: [-0.524, 1.047],
+};
+
+// Small seeded RNG so ?seed= runs are reproducible.
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const seed = qs.has("seed") ? Number(qs.get("seed")) : Math.floor(Math.random() * 1e9);
+const rand = mulberry32(seed);
+const shuffled = JOINTS.slice();
+for (let i = shuffled.length - 1; i > 0; i--) {
+  const j = Math.floor(rand() * (i + 1));
+  [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+}
+// Also randomize the sign, so "+" does not always mean the same direction.
+const mapping = shuffled.map((joint, i) => ({
+  button: "B" + String(i + 1).padStart(2, "0"),
+  joint,
+  sign: rand() < 0.5 ? 1 : -1,
+}));
+window.__mapping = { seed, mapping };
+window.__agentLog = [];
+
+// Home pose: arms down at the sides. The hip rolls sit where the leg
+// collision meshes stop them, so PD does not push the legs into each other.
+const HOME = { l_sho_roll: 1.2, r_sho_roll: 1.2, l_hip_roll: -0.5, r_hip_roll: 0.45 };
+const homeValue = (j) => (j in HOME ? HOME[j] : 0);
+const targets = Object.fromEntries(JOINTS.map((j) => [j, homeValue(j)]));
+const clamp = (v, [lo, hi]) => Math.min(hi, Math.max(lo, v));
+
+const sim = document.getElementById("sim");
+const statusEl = document.getElementById("status");
+const debugEl = document.getElementById("debug");
+document.getElementById("taskText").textContent = qs.get("task") || "(과제 없음)";
+if (MIRROR) document.getElementById("simWrap").classList.add("mirror");
+if (DEBUG) debugEl.style.display = "block";
+
+function post(msg) { sim.contentWindow.postMessage(msg, "*"); }
+function sendTargets() {
+  post({ type: "SET_JOINT_TARGETS_PD", enabled: true, targets: { ...targets }, kp: KP, kd: KD });
+}
+
+function renderDebug() {
+  if (!DEBUG) return;
+  const map = mapping.map((m) => `${m.button} -> ${m.joint} (${m.sign > 0 ? "+" : "-"})`).join("\n");
+  const log = window.__agentLog.slice(-15)
+    .map((e) => `${e.t.toFixed(1)}s ${e.button}${e.dir > 0 ? "▲" : "▼"} ${e.joint}=${e.target.toFixed(2)}`)
+    .join("\n");
+  debugEl.textContent = `seed=${seed}\n${map}\n\n최근 입력:\n${log}`;
+}
+
+const t0 = performance.now();
+function press(m, dir, rowEl) {
+  const before = targets[m.joint];
+  targets[m.joint] = clamp(before + dir * m.sign * STEP, RANGE[m.joint]);
+  sendTargets();
+  window.__agentLog.push({
+    t: (performance.now() - t0) / 1000, button: m.button, dir, joint: m.joint,
+    target: targets[m.joint], clamped: targets[m.joint] === before,
+  });
+  rowEl.classList.add("flash");
+  setTimeout(() => rowEl.classList.remove("flash"), 250);
+  statusEl.textContent = `${m.button} ${dir > 0 ? "▲" : "▼"} 입력됨 (총 ${window.__agentLog.length}회)`;
+  renderDebug();
+}
+
+const grid = document.getElementById("grid");
+for (const m of mapping) {
+  const row = document.createElement("div");
+  row.className = "row";
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = SHOW_LABELS ? `${m.button} ${m.joint}` : m.button;
+  const up = document.createElement("button");
+  up.textContent = "▲"; up.title = m.button + " up";
+  const down = document.createElement("button");
+  down.textContent = "▼"; down.title = m.button + " down";
+  up.onclick = () => press(m, +1, row);
+  down.onclick = () => press(m, -1, row);
+  row.append(name, up, down);
+  grid.append(row);
+}
+
+function resetPose() {
+  for (const j of JOINTS) targets[j] = homeValue(j);
+  post({ type: "SET_JOINT_POSE", targets: { ...targets }, rootPose: false, zeroVelocity: true });
+  sendTargets();
+  post({ type: "RESUME" });
+  window.__agentLog.push({ t: (performance.now() - t0) / 1000, button: "RESET", dir: 0, joint: "-", target: 0 });
+  statusEl.textContent = "처음 자세로 되돌림";
+  renderDebug();
+}
+document.getElementById("resetBtn").onclick = resetPose;
+
+// The viewer only reads files it is given, so fetch the MJCF and every mesh it
+// references here and pass them along, as the app's MujocoSceneProvider does.
+async function loadScene() {
+  const dir = SCENE.slice(0, SCENE.lastIndexOf("/") + 1); // "darwin/"
+  let xmlText = await (await fetch("/mjcf/" + SCENE)).text();
+  if (!FREE) {
+    // "On a stand": weld the torso to the world (the free joint stays, so the
+    // state layout the viewer expects is unchanged) and raise it so the feet
+    // hang clear of the floor. Balance is then not part of the test.
+    xmlText = xmlText
+      .replace('<body name="MP_BODY" pos="0 0 0.35">', '<body name="MP_BODY" pos="0 0 0.45">')
+      .replace("</mujoco>", '  <equality><weld body1="MP_BODY"/></equality>\n</mujoco>');
+  }
+  const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+  const files = [{ path: SCENE, buffer: xmlText }];
+  const names = new Set();
+  for (const n of doc.querySelectorAll("mesh[file], texture[file]")) {
+    names.add(n.getAttribute("file").replace(/^\.\//, ""));
+  }
+  for (const name of names) {
+    const res = await fetch("/mjcf/" + dir + name);
+    if (!res.ok) throw new Error("missing asset " + name);
+    files.push({ path: dir + name, buffer: await res.arrayBuffer() });
+  }
+  post({ type: "LOAD_SCENE", root: SCENE, files });
+}
+
+// Boot sequence: wait for the iframe, load Darwin, build the joint map,
+// hold the zero pose with PD and start the simulation.
+window.addEventListener("message", (ev) => {
+  const msg = ev.data || {};
+  if (msg.type === "IFRAME_READY") {
+    statusEl.textContent = "다윈 모델 불러오는 중…";
+    loadScene().catch((e) => { statusEl.textContent = "불러오기 실패: " + e.message; });
+  } else if (msg.type === "SCENE_LOADED") {
+    post({ type: "GET_JOINT_INFO" });
+    // Darwin is ~0.45 m tall; the default view is sized for a 1.3 m G1.
+    // Viewer coordinates are three.js (y up).
+    post({ type: "SET_CAMERA", position: CAM_POS, target: CAM_TARGET });
+    setTimeout(() => {
+      resetPose();
+      window.__agentLog.length = 0;
+      statusEl.textContent = "준비됨. 버튼을 눌러 보세요.";
+      renderDebug();
+    }, 300);
+  }
+});
+renderDebug();
+</script>
+</body>
+</html>

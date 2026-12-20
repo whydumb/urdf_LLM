@@ -16,6 +16,7 @@ import {
   consumeLastRobotFilesUpload,
 } from "@/lib/robotFilesEvents";
 import { MujocoMessage } from "@/types/mujoco";
+import type { ExampleRobot } from "@/types/robot";
 
 type MujocoSceneContextType = {
   registerIframeWindow: (win: Window | null) => void;
@@ -30,6 +31,33 @@ type MujocoSceneContextType = {
 export const MujocoSceneContext = createContext<
   MujocoSceneContextType | undefined
 >(undefined);
+
+const FALLBACK_MJCF_EXAMPLES: ExampleRobot[] = [
+  {
+    display_name: "DarWin",
+    owner: "placeholder",
+    repo_name: "darwin",
+    fileType: "MJCF",
+    path: "/mjcf/darwin/darwin.xml",
+    imagePath: "/mjcf/darwin/darwin.png",
+  },
+  {
+    display_name: "Unitree G1 TextOp 23DoF",
+    owner: "unitree",
+    repo_name: "g1-textop-23dof",
+    fileType: "MJCF",
+    path: "/mjcf/g1/scene_23dof_lock_wrist_fitmotionONLY.xml",
+    imagePath: "/mjcf/g1/images/g1_23dof.png",
+  },
+  {
+    display_name: "Unitree G1 29DoF",
+    owner: "unitree",
+    repo_name: "g1-29dof",
+    fileType: "MJCF",
+    path: "/mjcf/g1/scene_29dof.xml",
+    imagePath: "/mjcf/g1/images/g1_29dof.png",
+  },
+];
 
 export const MujocoSceneProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -332,27 +360,32 @@ export const MujocoSceneProvider: React.FC<{ children: React.ReactNode }> = ({
     return unsubscribe ?? (() => {});
   }, [activeRobotType, loadXmlContent, post]);
 
+  const effectiveExamples = useMemo(
+    () => (examples && examples.length > 0 ? examples : FALLBACK_MJCF_EXAMPLES),
+    [examples],
+  );
+
   // Resolve current MJCF example selection and load scene
   const selectedExample = useMemo(() => {
-    if (!examples || activeRobotType !== "MJCF") {
+    if (activeRobotType !== "MJCF") {
       console.warn("❌ No examples or robot type is not MJCF");
       return null;
     }
-    const found = examples.find(
+    const found = effectiveExamples.find(
       (e) => e.owner === activeRobotOwner && e.repo_name === activeRobotName
     );
     return found;
-  }, [examples, activeRobotType, activeRobotOwner, activeRobotName]);
+  }, [effectiveExamples, activeRobotType, activeRobotOwner, activeRobotName]);
 
   useEffect(() => {
     // Only load example scenes if we have examples loaded and we're dealing with an example robot
     // Skip if this is an uploaded robot (owner/name are UUIDs or non-example values)
-    if (!examples || activeRobotType !== "MJCF") {
+    if (activeRobotType !== "MJCF") {
       return;
     }
 
     // Check if this is actually an example robot (from our examples list)
-    const isExampleRobot = examples.some(
+    const isExampleRobot = effectiveExamples.some(
       (e) =>
         e.owner === activeRobotOwner &&
         e.repo_name === activeRobotName &&
@@ -373,7 +406,7 @@ export const MujocoSceneProvider: React.FC<{ children: React.ReactNode }> = ({
   }, [
     selectedExample,
     loadExampleScene,
-    examples,
+    effectiveExamples,
     activeRobotType,
     activeRobotOwner,
     activeRobotName,

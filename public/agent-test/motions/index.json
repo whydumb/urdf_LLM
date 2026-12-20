@@ -1,0 +1,1090 @@
+[
+ {
+  "name": "quick_informal_bow",
+  "label": "가볍게 꾸벅",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "emotional_waving_forward",
+  "label": "감격해서 손 흔들기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 5.8,
+  "speed": 1
+ },
+ {
+  "name": "cocky_lean_back",
+  "label": "거만하게 뒤로 젖히기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4,
+  "speed": 1
+ },
+ {
+  "name": "formal_military_salute",
+  "label": "거수경례",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3.9,
+  "speed": 1
+ },
+ {
+  "name": "quick_formal_bow",
+  "label": "공손히 꾸벅",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "petting_an_animal",
+  "label": "동물 쓰다듬기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 15.3,
+  "speed": 1
+ },
+ {
+  "name": "waving_with_both_hands",
+  "label": "두 손 흔들기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4.3,
+  "speed": 1
+ },
+ {
+  "name": "male_cheering_with_two_fists_pump",
+  "label": "두 주먹 응원",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4,
+  "speed": 1
+ },
+ {
+  "name": "male_drinking",
+  "label": "마시기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 10,
+  "speed": 1
+ },
+ {
+  "name": "agony_holding_the_head",
+  "label": "머리 감싸고 괴로워하기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4.8,
+  "speed": 1
+ },
+ {
+  "name": "intercept_and_wave_to_stop",
+  "label": "멈추라고 손 흔들기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3.3,
+  "speed": 1
+ },
+ {
+  "name": "standing_reaction_to_shove",
+  "label": "밀려서 휘청",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4.1,
+  "speed": 1
+ },
+ {
+  "name": "clap_while_standing",
+  "label": "박수",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 2.3,
+  "speed": 1
+ },
+ {
+  "name": "vexed_shaking_of_the_fist",
+  "label": "분해서 주먹 흔들기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3.5,
+  "speed": 1
+ },
+ {
+  "name": "less_enthusiastic_fist_pump",
+  "label": "살짝 주먹 불끈",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3.1,
+  "speed": 1
+ },
+ {
+  "name": "waving",
+  "label": "손 흔들기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 1.6,
+  "speed": 1
+ },
+ {
+  "name": "being_bashful_while_standing",
+  "label": "수줍어하기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 17.4,
+  "speed": 0.7
+ },
+ {
+  "name": "high_enthusiasm_fist_pump",
+  "label": "신나게 주먹 불끈",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3,
+  "speed": 1
+ },
+ {
+  "name": "disappointed_awe_shucks",
+  "label": "실망 (에이~)",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 5.3,
+  "speed": 1
+ },
+ {
+  "name": "stepping_forward_and_yelling_out",
+  "label": "앞으로 나서며 외치기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 5.4,
+  "speed": 1
+ },
+ {
+  "name": "giving_thumbs_up_while_standing",
+  "label": "엄지 척",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 5.3,
+  "speed": 1
+ },
+ {
+  "name": "crying_and_rubbing_eyes",
+  "label": "울며 눈 비비기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 7.4,
+  "speed": 1
+ },
+ {
+  "name": "evil_plotting",
+  "label": "음흉하게 꾸미기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4.4,
+  "speed": 1
+ },
+ {
+  "name": "greeting_while_standing",
+  "label": "인사하기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 6.2,
+  "speed": 1
+ },
+ {
+  "name": "restrained_enthusiasm_standing_fist_pump",
+  "label": "조용히 주먹 불끈",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4.9,
+  "speed": 1
+ },
+ {
+  "name": "pumping_a_fist",
+  "label": "주먹 불끈",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 4.9,
+  "speed": 1
+ },
+ {
+  "name": "short_yell_while_standing",
+  "label": "짧게 외치기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 5.2,
+  "speed": 1
+ },
+ {
+  "name": "petting_a_large_animal",
+  "label": "큰 동물 쓰다듬기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 6.7,
+  "speed": 1
+ },
+ {
+  "name": "male_cheering_head_banging",
+  "label": "헤드뱅잉 응원",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 3,
+  "speed": 1
+ },
+ {
+  "name": "yelling_in_anger",
+  "label": "화내며 소리치기",
+  "category": "emote",
+  "categoryLabel": "감정 표현",
+  "duration": 8.9,
+  "speed": 1
+ },
+ {
+  "name": "aj_pointing_gesture",
+  "label": "가리키기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.9,
+  "speed": 1
+ },
+ {
+  "name": "turning_head_to_the_side_in_a_cocky_manner",
+  "label": "거만하게 고개 돌리기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.6,
+  "speed": 1
+ },
+ {
+  "name": "gesturing_head_side_to_side",
+  "label": "고개 갸웃갸웃",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.9,
+  "speed": 1
+ },
+ {
+  "name": "being_thankful_while_standing",
+  "label": "고마워하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.1,
+  "speed": 1
+ },
+ {
+  "name": "nodding_head_yes",
+  "label": "끄덕끄덕",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.7,
+  "speed": 1
+ },
+ {
+  "name": "nodding_head_yes_2",
+  "label": "끄덕끄덕 2",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.8,
+  "speed": 1
+ },
+ {
+  "name": "looking_down_then_pointing_forward",
+  "label": "내려보다 앞 가리키기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 5.8,
+  "speed": 1
+ },
+ {
+  "name": "general_conversation",
+  "label": "대화하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 11.4,
+  "speed": 1
+ },
+ {
+  "name": "agreeing_yes",
+  "label": "동의하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.9,
+  "speed": 1
+ },
+ {
+  "name": "aj_whatever_gesture",
+  "label": "됐다는 몸짓",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.5,
+  "speed": 1
+ },
+ {
+  "name": "two_handed_forward_gesture",
+  "label": "두 손 내밀기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.2,
+  "speed": 1
+ },
+ {
+  "name": "standing_and_arguing_with_another_person",
+  "label": "말다툼하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 21.9,
+  "speed": 1
+ },
+ {
+  "name": "shaking_head_no_dismissively",
+  "label": "무시하듯 도리도리",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.9,
+  "speed": 1
+ },
+ {
+  "name": "step_back_cautiously_agreeing",
+  "label": "물러서며 동의",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 5.8,
+  "speed": 1
+ },
+ {
+  "name": "crazy_hand_gesture",
+  "label": "미쳤냐는 손짓",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 6.1,
+  "speed": 1
+ },
+ {
+  "name": "sarcastically_nodding_head_yes",
+  "label": "비꼬듯 끄덕",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.4,
+  "speed": 1
+ },
+ {
+  "name": "sarcastically_looking_away",
+  "label": "비꼬듯 외면",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.4,
+  "speed": 1
+ },
+ {
+  "name": "telling_a_secret",
+  "label": "비밀 이야기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 12,
+  "speed": 1
+ },
+ {
+  "name": "standing_pout_gesture",
+  "label": "삐지기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.1,
+  "speed": 1
+ },
+ {
+  "name": "thinking_while_standing",
+  "label": "생각하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 5.3,
+  "speed": 1
+ },
+ {
+  "name": "thoughtfully_nodding_head_yes",
+  "label": "생각하며 끄덕",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4,
+  "speed": 1
+ },
+ {
+  "name": "shaking_head_no_thoughtfully",
+  "label": "생각하며 도리도리",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.2,
+  "speed": 1
+ },
+ {
+  "name": "hard_head_nod_yes",
+  "label": "세게 끄덕",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.7,
+  "speed": 1
+ },
+ {
+  "name": "raising_a_hand",
+  "label": "손 들기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 5.2,
+  "speed": 1
+ },
+ {
+  "name": "reaching_out_gesture",
+  "label": "손 뻗기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 5.1,
+  "speed": 1
+ },
+ {
+  "name": "aj_waving_gesture",
+  "label": "손짓하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 2.6,
+  "speed": 1
+ },
+ {
+  "name": "having_a_chat_at_the_watercooler",
+  "label": "수다 떨기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 45.7,
+  "speed": 1
+ },
+ {
+  "name": "happy_forward_hand_gesture",
+  "label": "신나서 손 내밀기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4,
+  "speed": 1
+ },
+ {
+  "name": "indicating_no",
+  "label": "아니라고 하기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 6.1,
+  "speed": 1
+ },
+ {
+  "name": "acknowledging_gesture",
+  "label": "알겠다는 몸짓",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3,
+  "speed": 1
+ },
+ {
+  "name": "pointing_behind_with_thumb",
+  "label": "엄지로 뒤 가리키기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.7,
+  "speed": 1
+ },
+ {
+  "name": "gesturing_with_arm_to_the_side",
+  "label": "옆으로 팔 손짓",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.5,
+  "speed": 1
+ },
+ {
+  "name": "talking_finding_something_funny",
+  "label": "웃으며 이야기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 7,
+  "speed": 1
+ },
+ {
+  "name": "shaking_head_no_annoyed",
+  "label": "짜증 내며 도리도리",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.7,
+  "speed": 1
+ },
+ {
+  "name": "pointing_with_arm_bent",
+  "label": "팔 굽혀 가리키기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.9,
+  "speed": 1
+ },
+ {
+  "name": "angrily_pumping_fists_forward",
+  "label": "화나서 주먹 내지르기",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 4.4,
+  "speed": 1
+ },
+ {
+  "name": "angry_forward_gesture",
+  "label": "화난 손짓",
+  "category": "talk",
+  "categoryLabel": "대화 몸짓",
+  "duration": 3.3,
+  "speed": 1
+ },
+ {
+  "name": "dancing_the_macarena",
+  "label": "마카레나",
+  "category": "dance",
+  "categoryLabel": "춤",
+  "duration": 17.9,
+  "speed": 0.5
+ },
+ {
+  "name": "doing_the_ymca_dance",
+  "label": "YMCA",
+  "category": "dance",
+  "categoryLabel": "춤",
+  "duration": 5.6,
+  "speed": 1
+ },
+ {
+  "name": "neutral_idle",
+  "label": "그냥 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 9.9,
+  "speed": 1
+ },
+ {
+  "name": "standard_idle",
+  "label": "기본 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 4.1,
+  "speed": 1
+ },
+ {
+  "name": "happy_idle_variation_1",
+  "label": "기분 좋게 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 3.1,
+  "speed": 1
+ },
+ {
+  "name": "happy_idle_variation_2",
+  "label": "기분 좋게 서 있기 2",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 4,
+  "speed": 1
+ },
+ {
+  "name": "low_crouching_idle",
+  "label": "낮게 웅크리기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 3.6,
+  "speed": 1
+ },
+ {
+  "name": "unarmed_idle",
+  "label": "맨손 대기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 12.7,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_unarmed",
+  "label": "맨손으로 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 6.2,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle",
+  "label": "서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 9.4,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_loop",
+  "label": "서 있기 (반복)",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 3,
+  "speed": 1
+ },
+ {
+  "name": "female_idle",
+  "label": "서 있기 (여)",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 11.1,
+  "speed": 1
+ },
+ {
+  "name": "female_standing_idle",
+  "label": "서 있기 (여) 2",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 11.1,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_2",
+  "label": "서 있기 2",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 9.4,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_3",
+  "label": "서 있기 3",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 11.1,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_4",
+  "label": "서 있기 4",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 7.1,
+  "speed": 1
+ },
+ {
+  "name": "breathing_idle",
+  "label": "숨 쉬며 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 11,
+  "speed": 1
+ },
+ {
+  "name": "sad_idle_variation_2",
+  "label": "슬프게 서 있기 2",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "aj_victory_idle",
+  "label": "승리 포즈",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 3.1,
+  "speed": 1
+ },
+ {
+  "name": "rocking_back_and_forth_as_if_dizzy",
+  "label": "어지러워 휘청",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 5.4,
+  "speed": 1
+ },
+ {
+  "name": "crouch_idle",
+  "label": "웅크려 앉기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 2.5,
+  "speed": 1
+ },
+ {
+  "name": "standing_short_idle",
+  "label": "잠깐 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 3.1,
+  "speed": 1
+ },
+ {
+  "name": "shifting_weight_from_side_to_side",
+  "label": "좌우로 체중 옮기기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 10.5,
+  "speed": 1
+ },
+ {
+  "name": "standing_happily",
+  "label": "즐겁게 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 11.1,
+  "speed": 1
+ },
+ {
+  "name": "weight_shift_idle",
+  "label": "체중 옮기며 대기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 17.7,
+  "speed": 1
+ },
+ {
+  "name": "aj_defeat_idle",
+  "label": "패배한 채 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 2.9,
+  "speed": 1
+ },
+ {
+  "name": "standing_angrily",
+  "label": "화난 채 서 있기",
+  "category": "idle",
+  "categoryLabel": "서 있기",
+  "duration": 20.3,
+  "speed": 1
+ },
+ {
+  "name": "looking_down_and_away",
+  "label": "고개 숙여 외면",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.9,
+  "speed": 1
+ },
+ {
+  "name": "warrior_stretching_idle",
+  "label": "기지개 켜기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 12.6,
+  "speed": 1
+ },
+ {
+  "name": "being_surprised_and_looking_right",
+  "label": "놀라서 오른쪽 보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 4.8,
+  "speed": 1
+ },
+ {
+  "name": "shake_off_head_pain_and_focus",
+  "label": "두통 털고 정신 차리기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 6.5,
+  "speed": 1
+ },
+ {
+  "name": "looking_around",
+  "label": "둘러보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 12.4,
+  "speed": 1
+ },
+ {
+  "name": "looking_around_2",
+  "label": "둘러보기 2",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 8.9,
+  "speed": 1
+ },
+ {
+  "name": "wiping_sweat_idle",
+  "label": "땀 닦기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 3.7,
+  "speed": 1
+ },
+ {
+  "name": "looking_off_into_the_distance",
+  "label": "먼 곳 바라보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 9.1,
+  "speed": 1
+ },
+ {
+  "name": "looking_around_the_body",
+  "label": "몸 살펴보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 14.4,
+  "speed": 1
+ },
+ {
+  "name": "finding_something_and_wiggling_fingers",
+  "label": "뭔가 찾고 손가락 꼼지락",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.1,
+  "speed": 1
+ },
+ {
+  "name": "look_around_nervously",
+  "label": "불안하게 둘러보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.6,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_looking_around",
+  "label": "서서 두리번",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 6.3,
+  "speed": 1
+ },
+ {
+  "name": "idle_stand_looking_around",
+  "label": "서서 둘러보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 7.4,
+  "speed": 1
+ },
+ {
+  "name": "looking_at_something_and_shading_eyes",
+  "label": "손 차양하고 보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 6,
+  "speed": 1
+ },
+ {
+  "name": "looking_with_hand_shading_eyes",
+  "label": "손으로 햇빛 가리고 보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.9,
+  "speed": 1
+ },
+ {
+  "name": "standing_around_bored_idle",
+  "label": "심심하게 서 있기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 11.8,
+  "speed": 1
+ },
+ {
+  "name": "sighing_in_relief",
+  "label": "안도의 한숨",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 4.1,
+  "speed": 1
+ },
+ {
+  "name": "shaking_it_off_in_relief",
+  "label": "안도하며 털어내기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 6.9,
+  "speed": 1
+ },
+ {
+  "name": "looking_over_both_shoulders",
+  "label": "양어깨 너머 보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.1,
+  "speed": 1
+ },
+ {
+  "name": "looking_over_both_shoulders_2",
+  "label": "양어깨 너머 보기 2",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.1,
+  "speed": 1
+ },
+ {
+  "name": "rubbing_a_shoulder",
+  "label": "어깨 주무르기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 6.9,
+  "speed": 1
+ },
+ {
+  "name": "standing_idle_looking_behind_over_right_side",
+  "label": "오른쪽 뒤돌아보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 5.1,
+  "speed": 1
+ },
+ {
+  "name": "quick_nervous_look_over_right_shoulder",
+  "label": "오른쪽 어깨 너머 흘끗",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 4.9,
+  "speed": 1
+ },
+ {
+  "name": "quickly_looking_to_the_right",
+  "label": "오른쪽 휙 보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 2.1,
+  "speed": 1
+ },
+ {
+  "name": "looking_around_at_oneself",
+  "label": "자기 몸 둘러보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 7.4,
+  "speed": 1
+ },
+ {
+  "name": "nervously_looking_around_left_to_right_loop",
+  "label": "좌우로 불안하게 보기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 7.4,
+  "speed": 1
+ },
+ {
+  "name": "searching_front_and_back_pockets",
+  "label": "주머니 뒤지기",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 6.1,
+  "speed": 1
+ },
+ {
+  "name": "big_yawn_while_standing",
+  "label": "크게 하품",
+  "category": "idle_break",
+  "categoryLabel": "두리번·딴짓",
+  "duration": 9.4,
+  "speed": 1
+ },
+ {
+  "name": "turning_right_in_a_sad_disposition",
+  "label": "시무룩하게 돌기",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 2.3,
+  "speed": 1
+ },
+ {
+  "name": "turning_90_degrees_right_3",
+  "label": "오른쪽 90° 3",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 3.3,
+  "speed": 1
+ },
+ {
+  "name": "standing_180_right_turn",
+  "label": "오른쪽 뒤로 돌기",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 3,
+  "speed": 1
+ },
+ {
+  "name": "45_degree_left_turn_from_idle",
+  "label": "왼쪽 45° 돌기",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 2.7,
+  "speed": 1
+ },
+ {
+  "name": "turning_90_degrees_left",
+  "label": "왼쪽 90°",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 4.1,
+  "speed": 0.5
+ },
+ {
+  "name": "turning_90_degrees_left_2",
+  "label": "왼쪽 90° 2",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 5.2,
+  "speed": 0.5
+ },
+ {
+  "name": "standing_left_turn",
+  "label": "왼쪽 돌기",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 3.5,
+  "speed": 0.5
+ },
+ {
+  "name": "turning_in_place",
+  "label": "제자리 돌기",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 4.8,
+  "speed": 1
+ },
+ {
+  "name": "female_turning_right_in_place",
+  "label": "제자리 오른쪽 돌기",
+  "category": "turn",
+  "categoryLabel": "돌기",
+  "duration": 2.2,
+  "speed": 1
+ },
+ {
+  "name": "walking_to_standing_idle",
+  "label": "걷다 서기",
+  "category": "locomotion",
+  "categoryLabel": "걷기·자세 바꾸기",
+  "duration": 5.6,
+  "speed": 0.7
+ },
+ {
+  "name": "fast_stop_from_full_run",
+  "label": "달리다 급정지",
+  "category": "locomotion",
+  "categoryLabel": "걷기·자세 바꾸기",
+  "duration": 2.1,
+  "speed": 1
+ },
+ {
+  "name": "standing_to_crouching_transition",
+  "label": "서 있다 쪼그리기",
+  "category": "locomotion",
+  "categoryLabel": "걷기·자세 바꾸기",
+  "duration": 2.8,
+  "speed": 1
+ },
+ {
+  "name": "walking_forward_in_a_sad_disposition",
+  "label": "시무룩하게 걷기",
+  "category": "locomotion",
+  "categoryLabel": "걷기·자세 바꾸기",
+  "duration": 3.2,
+  "speed": 1
+ },
+ {
+  "name": "female_standing_jump_in_place",
+  "label": "제자리 점프 (여)",
+  "category": "locomotion",
+  "categoryLabel": "걷기·자세 바꾸기",
+  "duration": 6,
+  "speed": 0.5
+ }
+]

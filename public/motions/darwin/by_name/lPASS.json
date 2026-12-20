@@ -1,0 +1,16 @@
+{
+  "name": "lPASS",
+  "pages": [
+    71
+  ],
+  "variants": [
+    {
+      "page": 71,
+      "file": "by_page/lPASS__p071.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/lPASS__p071.json"
+  }
+}

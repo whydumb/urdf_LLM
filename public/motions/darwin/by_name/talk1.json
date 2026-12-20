@@ -1,0 +1,16 @@
+{
+  "name": "talk1",
+  "pages": [
+    6
+  ],
+  "variants": [
+    {
+      "page": 6,
+      "file": "by_page/talk1__p006.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/talk1__p006.json"
+  }
+}

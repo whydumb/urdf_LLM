@@ -1,0 +1,16 @@
+{
+  "name": "no",
+  "pages": [
+    3
+  ],
+  "variants": [
+    {
+      "page": 3,
+      "file": "by_page/no__p003.json"
+    }
+  ],
+  "combined": {
+    "mode": "single",
+    "file": "by_page/no__p003.json"
+  }
+}
