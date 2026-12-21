@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  devIndicators: false, // Keep the first keyframe accessible on small screens.
   headers: async () => {
     return [
       {

@@ -1,0 +1,1214 @@
+.ms {
+  --accent: #405cf5;
+  --ink: #182032;
+  --dim: #737f95;
+  --edge: #e2e6ee;
+  --tint: #edf1ff;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-family:
+    Inter, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", Arial, sans-serif;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.ms * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d8e5 transparent;
+}
+.ms button,
+.ms a,
+.ms select {
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.ms button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.ms button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ms button:focus-visible,
+.ms a:focus-visible,
+.ms select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ms svg {
+  flex-shrink: 0;
+}
+.ms b {
+  font-weight: 650;
+}
+.ms button:hover:not(:disabled) {
+  color: var(--accent);
+}
+.ms .icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: #515e74;
+  flex-shrink: 0;
+}
+.ms .icon svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.85;
+}
+.ms .icon:hover:not(:disabled),
+.ms .icon.enabled {
+  color: var(--accent);
+  background: var(--tint);
+}
+.ms .btn {
+  height: 37px;
+  padding: 0 15px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #dce1eb;
+  box-shadow: 0 1px 2px #1b304509;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ms .btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ms .primary,
+.ms .mainPlay {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  box-shadow: 0 2px 4px #3450ed22;
+}
+.ms .primary:hover:not(:disabled),
+.ms .mainPlay:hover:not(:disabled) {
+  color: white;
+  background: #2945dd;
+}
+.ms .subtle {
+  background: #eef2ff;
+  color: #3a54e5;
+  box-shadow: none;
+  border: 1px solid #dce3ff;
+  height: 33px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.ms .subtle:hover:not(:disabled) {
+  background: #e2e8ff;
+}
+.ms .top,
+.ms .wordmark,
+.ms .status,
+.ms .panelTitle,
+.ms .find,
+.ms .tools,
+.ms .viewSelect,
+.ms .mouseGuide,
+.ms .footnote,
+.ms .transport,
+.ms .playbar,
+.ms .frameTools,
+.ms .clipName,
+.ms .trackLabel,
+.ms .inputs,
+.ms .returnLink {
+  display: flex;
+  align-items: center;
+}
+.ms .top {
+  height: 66px;
+  flex: none;
+  gap: 10px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--edge);
+}
+.ms .wordmark {
+  gap: 10px;
+  letter-spacing: -0.8px;
+  font:
+    750 21px/1 Arial,
+    sans-serif;
+}
+.ms .slash {
+  font: 300 21px/1 Arial;
+  color: #b5bccb;
+  margin: 0 4px;
+}
+.ms .appName {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+  color: #546076;
+}
+.ms .status {
+  margin-left: auto;
+  gap: 7px;
+  font-size: 12px;
+  color: #6e7b8f;
+}
+.ms .status span {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: #1bb58a;
+  box-shadow: 0 0 0 3px #e6f9f2;
+}
+.ms .status svg {
+  color: #12a375;
+}
+.ms .help {
+  margin: 0 6px;
+}
+.ms .help svg {
+  width: 19px;
+  height: 19px;
+}
+.ms .workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.ms aside {
+  background: white;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+.ms .library {
+  width: clamp(228px, 18.5vw, 288px);
+  border-right: 1px solid var(--edge);
+}
+.ms .inspector {
+  width: clamp(268px, 21vw, 328px);
+  border-left: 1px solid var(--edge);
+}
+.ms .panelTitle {
+  font-size: 14px;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  gap: 8px;
+  padding: 0 20px;
+  flex: none;
+}
+.ms .library > .panelTitle:first-child {
+  height: 52px;
+  padding-top: 5px;
+}
+.ms .modelCard {
+  margin: 0 17px;
+  height: 74px;
+  flex: none;
+  padding: 7px 12px 7px 7px;
+  gap: 11px;
+  justify-content: flex-start;
+  border: 1px solid #dfe4ee;
+  box-shadow: 0 1px 2px #101b3606;
+  border-radius: 11px;
+}
+.ms .modelCard:hover {
+  background: #f8faff;
+}
+.ms .modelPic {
+  width: 54px;
+  height: 56px;
+  flex: none;
+  border-radius: 7px;
+  display: block;
+  background: #eef1f6 center/cover no-repeat;
+}
+.ms .modelPic.g1 {
+  background-image: url("/mjcf/g1/images/g1_29dof.png");
+  background-size: 210%;
+  background-position: 50% 17%;
+}
+.ms .modelPic.darwin {
+  background-image: url("/urdf/darwin/darwin.png");
+  background-size: 100%;
+}
+.ms .modelName,
+.ms .clipTitle {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.ms .modelName b,
+.ms .clipTitle b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-size: 14px;
+}
+.ms small {
+  color: var(--dim);
+  font-size: 11px;
+  letter-spacing: 0.005em;
+}
+.ms .divider {
+  border-top: 1px solid var(--edge);
+  margin: 19px 0 10px;
+}
+.ms .counter {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b778e;
+  border-radius: 5px;
+  padding: 2px 6px;
+  background: #f0f3f8;
+}
+.ms .push {
+  margin-left: auto;
+}
+.ms .library .panelTitle .push {
+  margin-right: -7px;
+}
+.ms .find {
+  margin: 10px 18px 9px;
+  padding: 0 10px;
+  height: 34px;
+  gap: 8px;
+  border: 1px solid transparent;
+  background: #f2f4f8;
+  border-radius: 8px;
+  color: #8a94a8;
+  flex: none;
+}
+.ms .find:focus-within {
+  border-color: #a5b2ff;
+  background: white;
+}
+.ms .find input {
+  outline: 0;
+  min-width: 0;
+  width: 100%;
+  color: #283752;
+  font-size: 12px;
+}
+.ms .find input::placeholder {
+  color: #8792a9;
+}
+.ms .find .icon {
+  width: 20px;
+}
+.ms .clips {
+  min-height: 0;
+  overflow: auto;
+  padding: 3px 12px 12px;
+  flex: 1;
+}
+.ms .clipRow {
+  position: relative;
+  border-radius: 10px;
+  margin-bottom: 3px;
+}
+.ms .clipRow:hover {
+  background: #f6f8fb;
+}
+.ms .clipRow > button:first-child {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 8px 12px 8px 8px;
+  gap: 12px;
+}
+.ms .pose {
+  border-radius: 8px;
+  width: 42px;
+  height: 43px;
+  background: #f0f3f8;
+  color: #73829b;
+  display: grid;
+  place-items: center;
+}
+.ms .clipTitle b {
+  font-size: 13px;
+  font-weight: 550;
+}
+.ms .selected {
+  background: var(--tint);
+  color: #354fe1;
+}
+.ms .selected:hover {
+  background: #e7ecff;
+}
+.ms .selected .pose {
+  background: #dce4ff;
+  color: var(--accent);
+}
+.ms .selected small {
+  color: #6076db;
+}
+.ms .playingDot {
+  background: var(--accent);
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+}
+.ms .clipRow .delete {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: white;
+  opacity: 0;
+}
+.ms .clipRow:hover .delete,
+.ms .clipRow .delete:focus {
+  opacity: 1;
+}
+.ms .empty {
+  padding: 20px;
+  color: var(--dim);
+  text-align: center;
+  font-size: 12px;
+}
+.ms .returnLink,
+.ms .footnote {
+  height: 46px;
+  flex: none;
+  color: #717e95;
+  border-top: 1px solid var(--edge);
+  padding: 0 20px;
+  gap: 9px;
+  font-size: 12px;
+}
+.ms .returnLink:hover {
+  color: var(--accent);
+}
+.ms .footnote {
+  font-size: 11px;
+  justify-content: center;
+}
+.ms .footnote svg {
+  color: #7488ed;
+}
+.ms .viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(ellipse 75% 80% at 50% 34%, #fbfcff, #eff3f9 68%, #e6ecf6);
+}
+.ms .viewport canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  outline: 0;
+}
+.ms .viewport canvas:active {
+  cursor: grabbing;
+}
+.ms .viewTop {
+  position: absolute;
+  pointer-events: none;
+  top: 17px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ms .tools,
+.ms .photo {
+  border: 1px solid #dce2ed;
+  box-shadow: 0 2px 5px #1e355009;
+  background: #ffffffed;
+  pointer-events: auto;
+  border-radius: 9px;
+}
+.ms .tools {
+  gap: 2px;
+  padding: 4px;
+}
+.ms .viewSelect {
+  height: 30px;
+  padding: 0 9px;
+  position: relative;
+  gap: 8px;
+  color: #455168;
+  font-weight: 550;
+  font-size: 12px;
+}
+.ms .viewSelect select {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+}
+.ms .viewSelect:focus-within {
+  color: var(--accent);
+}
+.ms .tools .icon {
+  width: 31px;
+  height: 30px;
+  border-radius: 6px;
+}
+.ms .axis,
+.ms .photo,
+.ms .mouseGuide {
+  position: absolute;
+  bottom: 16px;
+}
+.ms .axis {
+  left: 16px;
+  bottom: 9px;
+  pointer-events: none;
+}
+.ms .photo {
+  right: 18px;
+  width: 36px;
+  height: 36px;
+}
+.ms .mouseGuide {
+  pointer-events: none;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #66758c;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 11px;
+  background: #f8fbffe0;
+  border: 1px solid #fff;
+  padding: 7px 13px;
+  border-radius: 18px;
+}
+.ms .mouseGuide i {
+  width: 3px;
+  height: 3px;
+  border-radius: 100%;
+  background: #9fa9bb;
+}
+.ms .marker {
+  position: absolute;
+  pointer-events: none;
+}
+.ms .marker i {
+  display: block;
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  background: var(--accent);
+  border: 3px solid white;
+  box-shadow:
+    0 0 0 5px #405cf536,
+    0 2px 7px #243c8059;
+  border-radius: 50%;
+}
+.ms .marker span {
+  position: absolute;
+  right: 45px;
+  top: -14px;
+  line-height: 26px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: white;
+  background: var(--accent);
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0 10px;
+  box-shadow: 0 3px 8px #152d8d21;
+}
+.ms .marker span:after {
+  position: absolute;
+  content: "";
+  height: 1px;
+  width: 37px;
+  background: var(--accent);
+  left: 100%;
+  top: 50%;
+}
+.ms .inspector > .panelTitle {
+  height: 58px;
+  border-bottom: 1px solid var(--edge);
+}
+.ms .reset {
+  gap: 5px;
+  font-size: 12px;
+  color: #737f95;
+  font-weight: 500;
+}
+.ms .groupList {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+.ms .groupList section {
+  border-bottom: 1px solid #edf0f5;
+  padding-bottom: 3px;
+}
+.ms .sectionHead {
+  height: 44px;
+  justify-content: flex-start;
+  padding: 0 20px;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 650;
+}
+.ms .sectionHead[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.ms .sectionHead[aria-expanded="true"] {
+  color: #34435d;
+}
+.ms .sectionHead .counter {
+  padding: 1px 6px;
+}
+.ms .joint {
+  padding: 6px 11px 10px;
+  border-radius: 8px;
+  margin: 0 11px 3px;
+}
+.ms .joint.focused {
+  background: #eef2ff;
+  color: #354fde;
+}
+.ms .joint div {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  align-items: center;
+}
+.ms .joint button {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.ms .joint label {
+  font:
+    12px/24px "SFMono-Regular",
+    Consolas,
+    monospace;
+  letter-spacing: 0;
+  padding: 0 7px 0 4px;
+  height: 25px;
+  text-align: right;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #8490a6;
+  background: #f6f7fa;
+  border: 1px solid #e7eaf1;
+  border-radius: 6px;
+}
+.ms .joint label input {
+  width: 47px;
+  outline: none;
+  text-align: right;
+  color: var(--ink);
+}
+.ms .focused label {
+  background: white;
+  border-color: #c8d2ff;
+}
+.ms .focused label input {
+  color: var(--accent);
+}
+.ms .joint input[type="range"] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 10px 0 3px;
+  border-radius: 6px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.ms .joint input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: white;
+  border: 2px solid #5069f4;
+  box-shadow: 0 1px 3px #314a9a2e;
+  border-radius: 50%;
+}
+.ms .joint input[type="range"]::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 2px solid #5069f4;
+  border-radius: 50%;
+}
+.ms .timeline {
+  flex: none;
+  border-top: 1px solid #dbe0e9;
+  background: white;
+  z-index: 1;
+}
+.ms .transport {
+  padding: 0 22px;
+  height: 62px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  border-bottom: 1px solid #edf0f5;
+}
+.ms .clipName {
+  min-width: 0;
+  gap: 4px;
+}
+.ms .clipName button:first-child {
+  min-width: 0;
+  gap: 10px;
+  font-size: 14px;
+}
+.ms .clipName b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms .clipName svg {
+  color: #7c889e;
+}
+.ms .separator {
+  height: 16px;
+  width: 1px;
+  background: #e0e4ed;
+  margin: 0 10px;
+}
+.ms .playbar {
+  gap: 7px;
+}
+.ms .playbar .mainPlay {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.ms .mainPlay svg {
+  height: 17px;
+  width: 17px;
+}
+.ms .mainPlay .lucide-play {
+  margin-left: 2px;
+}
+.ms .playbar select {
+  font-size: 13px;
+  padding: 4px;
+  outline: none;
+}
+.ms .readout {
+  margin-left: 9px;
+  white-space: nowrap;
+  color: #778498;
+  font:
+    12px "SFMono-Regular",
+    Consolas,
+    monospace;
+}
+.ms .readout strong {
+  color: var(--accent);
+}
+.ms .frameTools {
+  gap: 6px;
+  justify-content: flex-end;
+}
+.ms .tracks {
+  height: 100px;
+  display: flex;
+  align-items: stretch;
+  padding: 0 34px 16px 20px;
+}
+.ms .trackLabel {
+  font-size: 12px;
+  width: 147px;
+  gap: 8px;
+  color: #526079;
+  margin-top: 32px;
+}
+.ms .trackLabel span {
+  color: #8390a6;
+  font-size: 11px;
+}
+.ms .trackLabel svg:first-child {
+  color: #aab4c5;
+}
+.ms .rail {
+  flex: 1;
+  cursor: pointer;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  background: linear-gradient(to right, #e0e4ed 1px, transparent 1px) 0 25px/2.5% 6px repeat-x;
+}
+.ms .ruler {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  color: #748198;
+  font-size: 11px;
+}
+.ms .ruler:after {
+  content: "";
+  height: 10px;
+  width: 1px;
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  background: #c9cfdd;
+}
+.ms .band {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: 37px;
+  height: 39px;
+  border-radius: 6px;
+  background: linear-gradient(0deg, transparent 49%, #c6d2ff 49%, #c6d2ff 52%, transparent 52%), #eaf0ff;
+  border: 1px solid #dce5ff;
+}
+.ms .key {
+  position: absolute;
+  top: 56px;
+  width: 19px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+}
+.ms .key:after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  background: #7e93f8;
+  border: 1px solid #fff;
+  border-radius: 2px;
+}
+.ms .key.current:after,
+.ms .key:hover:after {
+  background: #344ff3;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #415bfb;
+  width: 13px;
+  height: 13px;
+}
+.ms .key.current {
+  z-index: 2;
+}
+.ms .key.dense {
+  width: 5px;
+}
+.ms .key.dense:after {
+  border: 0;
+  width: 4px;
+  height: 12px;
+  transform: none;
+}
+.ms .cursor {
+  top: 17px;
+  bottom: 0;
+  margin-left: -1px;
+  background: #3856ff;
+  width: 2px;
+  position: absolute;
+  pointer-events: none;
+}
+.ms .cursor:before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -5px;
+  width: 12px;
+  height: 12px;
+  background: #3856ff;
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+  border-radius: 2px;
+}
+.ms .loadBox {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(90%, 410px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 15px;
+  word-break: break-word;
+}
+.ms .spin {
+  animation: studio-spin 1.2s linear infinite;
+  color: var(--accent);
+}
+@keyframes studio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ms .backdrop,
+.ms .shade {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #18243f48;
+  display: grid;
+  place-items: center;
+}
+.ms .backdrop.transparent {
+  background: transparent;
+}
+.ms .dialog,
+.ms .exportMenu {
+  border-radius: 15px;
+  border: 1px solid var(--edge);
+  background: white;
+  box-shadow: 0 12px 60px #0e214527;
+  padding: 24px;
+}
+.ms .dialog {
+  width: min(94vw, 465px);
+  max-height: 94dvh;
+  overflow: auto;
+}
+.ms .dialog .panelTitle {
+  padding: 0;
+  font-size: 17px;
+}
+.ms .dialog p {
+  margin: 16px 0;
+  color: #606e88;
+  font-size: 13px;
+  line-height: 1.8;
+  word-break: keep-all;
+}
+.ms .dialog .modelOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ms .dialog .modelOptions button {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px;
+}
+.ms .dialog .modelOptions button:hover {
+  background: var(--tint);
+}
+.ms .inputs {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ms .exportMenu {
+  position: absolute;
+  right: 24px;
+  top: 59px;
+  padding: 6px;
+  border-radius: 10px;
+}
+.ms .exportMenu button {
+  display: flex;
+  padding: 10px 14px;
+  justify-content: flex-start;
+  width: 100%;
+  font-size: 13px;
+  gap: 10px;
+  border-radius: 7px;
+}
+.ms .exportMenu button:hover {
+  background: var(--tint);
+}
+.ms .exportMenu svg {
+  height: 16px;
+  width: 16px;
+}
+.ms .toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  color: white;
+  background: #1c2439;
+  border-radius: 8px;
+  padding: 11px 16px;
+  box-shadow: 0 4px 12px #2223;
+}
+.ms .handheld,
+.ms.wide aside {
+  display: none;
+}
+@media (max-height: 850px) {
+  .ms .top {
+    height: 58px;
+  }
+  .ms .tracks {
+    height: 86px;
+    padding-bottom: 7px;
+  }
+  .ms .transport {
+    height: 53px;
+  }
+  .ms .joint {
+    padding-block: 4px 8px;
+  }
+  .ms .pose {
+    width: 38px;
+    height: 38px;
+  }
+  .ms .clipRow > button:first-child {
+    padding-block: 6px;
+  }
+  .ms .modelCard {
+    height: 65px;
+  }
+  .ms .modelPic {
+    height: 50px;
+  }
+  .ms .divider {
+    margin: 12px 0 6px;
+  }
+  .ms .find {
+    margin: 6px 16px;
+  }
+  .ms .library > .panelTitle:first-child {
+    height: 42px;
+  }
+  .ms .inspector > .panelTitle {
+    height: 48px;
+  }
+}
+@media (max-width: 1050px) {
+  .ms .inspector {
+    width: 243px;
+  }
+  .ms .library {
+    width: 212px;
+  }
+  .ms .modelCard {
+    gap: 7px;
+  }
+  .ms .modelPic {
+    width: 42px;
+    height: 44px;
+  }
+  .ms .mouseGuide {
+    display: none;
+  }
+  .ms .playbar {
+    gap: 3px;
+  }
+  .ms .transport {
+    padding: 0 12px;
+  }
+  .ms .clipName {
+    gap: 1px;
+  }
+}
+@media (max-width: 900px) {
+  .ms .handheld {
+    display: inline-flex;
+  }
+  .ms aside {
+    display: none;
+  }
+  .ms.mobileLib .library,
+  .ms.mobileIns .inspector {
+    position: absolute;
+    display: flex;
+    top: 0;
+    bottom: 0;
+    z-index: 5;
+    width: min(320px, 90vw);
+  }
+  .ms .shade {
+    z-index: 4;
+    position: absolute;
+  }
+  .ms .library {
+    left: 0;
+  }
+  .ms .inspector {
+    right: 0;
+  }
+  .ms .top {
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .ms .appName,
+  .ms .slash,
+  .ms .clipName .separator {
+    display: none;
+  }
+  .ms .tracks {
+    padding-left: 14px;
+  }
+  .ms .trackLabel {
+    width: 100px;
+  }
+  .ms .readout {
+    margin-left: 3px;
+  }
+  .ms .transport {
+    display: flex;
+    justify-content: space-between;
+  }
+  .ms .clipName .icon,
+  .ms .frameTools .icon:first-child {
+    display: none;
+  }
+  .ms .clipRow .delete {
+    opacity: 0.75;
+  }
+}
+@media (max-width: 720px) {
+  .ms .top {
+    height: 55px;
+    padding: 0 10px;
+  }
+  .ms .status {
+    display: none;
+  }
+  .ms .help {
+    margin-left: auto;
+    margin-right: 0;
+  }
+  .ms .wordmark {
+    gap: 6px;
+    font-size: 17px;
+  }
+  .ms .wordmark svg {
+    width: 25px;
+  }
+  .ms .top .btn {
+    height: 33px;
+    font-size: 12px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  .ms .top button:not(.primary) span {
+    display: none;
+  }
+  .ms .viewTop {
+    top: 11px;
+    left: 10px;
+    right: 10px;
+  }
+  .ms .tools .icon {
+    width: 28px;
+  }
+  .ms .viewSelect {
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .ms .viewSelect > svg:first-child,
+  .ms .tools .icon[title="화면 확장"] {
+    display: none;
+  }
+  .ms .axis {
+    left: 5px;
+    bottom: 2px;
+  }
+  .ms .photo {
+    right: 11px;
+    bottom: 11px;
+  }
+  .ms .transport {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 7px 10px;
+  }
+  .ms .playbar {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-self: center;
+    gap: 5px;
+  }
+  .ms .clipName .icon {
+    display: inline-flex;
+    width: 26px;
+  }
+  .ms .clipName button:first-child {
+    font-size: 12px;
+  }
+  .ms .frameTools {
+    gap: 2px;
+  }
+  .ms .subtle {
+    height: 29px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .ms .readout {
+    font-size: 11px;
+  }
+  .ms .tracks {
+    height: 84px;
+    padding: 0 22px 6px;
+  }
+  .ms .trackLabel,
+  .ms .ruler:nth-child(even) {
+    display: none;
+  }
+  .ms .ruler {
+    font-size: 10px;
+  }
+  .ms .dialog {
+    padding: 17px;
+  }
+  .ms .dialog .btn {
+    padding: 0 9px;
+  }
+  .ms .toast {
+    width: max-content;
+    max-width: 94vw;
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) {
+  .ms .top {
+    height: 46px;
+  }
+  .ms .tracks {
+    height: 70px;
+    padding-bottom: 0;
+  }
+  .ms .band {
+    height: 26px;
+  }
+  .ms .key {
+    top: 50px;
+  }
+  .ms .transport {
+    height: 46px;
+  }
+  .ms .mouseGuide,
+  .ms .axis {
+    display: none;
+  }
+}

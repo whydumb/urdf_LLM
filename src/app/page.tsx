@@ -7,6 +7,7 @@ import { RobotProvider } from "@/contexts/RobotContext";
 import { ExampleRobotsProvider } from "@/contexts/ExampleRobotsContext";
 
 // Components
+import AiVersionHud from "@/components/AiVersionHud";
 import Navbar from "@/components/misc/Navbar";
 import ViewerControls from "@/components/controls/ViewerControls";
 import ViewerSwitch from "@/components/viewer/ViewerSwitch";
@@ -51,6 +52,7 @@ export default function Home() {
           )}
 
           <ChatWidget />
+          <AiVersionHud />
         </div>
       </RobotProvider>
     </ExampleRobotsProvider>

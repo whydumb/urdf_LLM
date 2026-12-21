@@ -1,5 +1,6 @@
 "use client";
 
+import { PanelsTopLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -93,6 +94,10 @@ export default function Navbar() {
           />
         </svg>
       </button>
+
+      <Link href="/studio" className="ml-4 flex items-center gap-2 rounded-lg bg-[#202434] px-3 py-2 text-sm font-semibold text-white hover:bg-[#495cf0]">
+        <PanelsTopLeft size={16} /> Motion Studio
+      </Link>
 
       {/* Mobile: Right-side icons only */}
       <div className="ml-auto flex items-center gap-4 md:hidden">

@@ -1,7 +1,6 @@
 // src/app/layout.tsx
 import "./globals.css";
 import type { Metadata } from "next";
-import AiVersionHud from "@/components/AiVersionHud";
 
 export const metadata: Metadata = {
   title: "Mechaverse",
@@ -13,7 +12,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <body>
         {children}
-        <AiVersionHud />
       </body>
     </html>
   );
