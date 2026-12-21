@@ -24,6 +24,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DOMParser } from "linkedom";
 import * as G from "../gait.mjs";
+import { comFromZmp, wholeBodyCom } from "./balance.mjs";
 import { loadClip } from "./fbx.mjs";
 import * as M from "./math.mjs";
 import { bodiesAt, contactAt, pairsAt, setMargin } from "./collide.mjs";
@@ -55,7 +56,6 @@ const LEG_BODIES = /^(pelvis|thigh|tibia|ankle)/;
 const SPREAD_STEP = 0.01;    // m each foot moves out per round where the legs touch each other
 const SPREAD_ROUNDS = 4;     // at most this many rounds (4 cm per foot)
 const LIFT_STEP = 0.008;     // m the torso is raised per round where a thigh meets it (the hips bend less)
-const g = 9.81;
 const SIDES = ["L", "R"];
 const HUMAN = { L: "Left", R: "Right" };
 
@@ -98,37 +98,11 @@ const runs = (arr, val = true) => {
 // fill gaps of `val` shorter than n frames with !val
 const dropShort = (arr, val, n) => { for (const r of runs(arr, val)) if (r.b - r.a + 1 < n && r.a > 0 && r.b < arr.length - 1) for (let i = r.a; i <= r.b; i++) arr[i] = !val; };
 
-// Thomas algorithm: CoM path c whose cart-table ZMP  c - (h/g) c''  equals p.
-function comFromZmp(p, h, dt) {
-  const n = p.length, a = h / (g * dt * dt);
-  if (n < 3) return p.slice();
-  const cp = new Array(n).fill(0), dp = new Array(n).fill(0), c = new Array(n);
-  // boundary rows: c0 = p0, c_{n-1} = p_{n-1}
-  cp[0] = 0; dp[0] = p[0];
-  for (let i = 1; i < n - 1; i++) {
-    const m = (1 + 2 * a) - (-a) * cp[i - 1];
-    cp[i] = -a / m; dp[i] = (p[i] + a * dp[i - 1]) / m;
-  }
-  c[n - 1] = p[n - 1];
-  for (let i = n - 2; i >= 0; i--) c[i] = dp[i] - cp[i] * c[i + 1];
-  return c;
-}
 const gaussSmooth = (a, sigma) => {
   if (sigma <= 0) return a.slice();
   const r = Math.ceil(3 * sigma), w = [...Array(2 * r + 1)].map((_, k) => Math.exp(-((k - r) ** 2) / (2 * sigma * sigma)));
   return a.map((_, i) => { let s = 0, ws = 0; for (let k = -r; k <= r; k++) { const j = M.clamp(i + k, 0, a.length - 1); s += a[j] * w[k + r]; ws += w[k + r]; } return s / ws; });
 };
-
-// ---- whole-body CoM via MuJoCo ---------------------------------------------
-const JIDX = Object.fromEntries(G.JOINTS.map((j, i) => [j, i]));
-const ROOT = G.bid("MP_BODY");
-function wholeBodyCom(p, q, joints) {
-  const sim = G.SIM;
-  sim.qpos.set([...p, ...q]);
-  for (const j of G.JOINTS) sim.qpos[7 + JIDX[j]] = joints[j] ?? 0;
-  sim.forward();
-  return [sim.subtree_com[ROOT * 3], sim.subtree_com[ROOT * 3 + 1], sim.subtree_com[ROOT * 3 + 2]];
-}
 
 // Legs touching each other (knees, shins) cannot be stepped apart like an arm:
 // their angles follow from where the feet are. So retarget, find the frames

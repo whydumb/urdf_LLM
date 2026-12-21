@@ -1212,3 +1212,21 @@
     display: none;
   }
 }
+
+.ms .soccerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--tint);
+  color: #3047cd;
+  font-weight: 600;
+  font-size: 12px;
+  margin-left: 6px;
+}
+.ms .soccerLink:hover { background: #dfe6ff; }
+@media (max-width: 760px) {
+  .ms .soccerLink { padding: 6px; margin-left: 0; }
+  .ms .soccerLink span { display: none; }
+}

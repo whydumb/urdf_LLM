@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARwIn-OP · Soccer Lab — urdf_LLM</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32"><path d="M16 1 30 9 16 17 2 9Z" fill="#8395ff"/><path d="M2 12 14.5 19V31L2 24Z" fill="#405af4"/><path d="m18 19 12-7v12l-12 7Z" fill="#273ebd"/><path d="m9 9 7-4 7 4-7 4Z" fill="white"/></svg> urdf_LLM</div>
+  <i class="slash">/</i><strong>Soccer Lab</strong>
+  <button id="about"><span>ⓘ</span> Method</button>
+  <button id="csv"><svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg> Results CSV</button>
+  <a id="edit" hidden>Motion Studio ↗</a>
+</header>
+<main>
+  <div id="heading">
+    <h1>DARwIn-OP <span>Passing trials</span></h1>
+    <div class="meta">20 DOF <b>·</b> MuJoCo 2.3.1 <b>·</b> Simulation only</div>
+  </div>
+  <div class="layout">
+    <section class="viewer">
+      <div id="stage">
+        <canvas id="scene" aria-label="Orbit the DARwIn-OP robot and ball in a recorded MuJoCo trial"></canvas>
+        <div id="phase"><i></i><span id="phaseText">Loading</span></div>
+        <nav id="camera" aria-label="Camera">
+          <button data-camera="angle" aria-pressed="true">Orbit</button>
+          <button data-camera="side">Side</button>
+          <button data-camera="top">Top</button>
+        </nav>
+        <div class="viewtitle"><small id="tag">RIGHT FOOT</small><div id="name">Driven pass</div></div>
+        <span id="hint">Drag to orbit · Scroll to zoom</span>
+        <div id="error" hidden></div>
+      </div>
+      <div class="playback">
+        <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="symbol" fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg></button>
+        <button id="reset" aria-label="Replay from start" title="Restart"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-6v6h6"/></svg></button>
+        <div id="track"><input type="range" min="0" max="6800" step="1" value="0" aria-label="Simulation time in milliseconds" id="time">
+          <button id="jump" title="Go to the strike" aria-label="Go to the strike"></button>
+        </div>
+        <output id="clock">0.00 / 6.80</output>
+        <select id="rate" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+      </div>
+    </section>
+    <aside>
+      <div class="setting">
+        <div class="line"><h2>Motion</h2><div class="switch" id="foot" aria-label="Kicking foot"><button data-side="L">Left</button><button data-side="R">Right</button></div></div>
+        <div id="moves">
+          <button data-id="touch"><svg viewBox="0 0 32 24"><circle cx="5" cy="12" r="3"/><path d="M12 12h13m-5-5 5 5-5 5"/></svg>Short pass<span>3.8 s</span></button>
+          <button data-id="drive"><svg viewBox="0 0 32 24"><path d="M2 8h9M2 16h9M6 12h23m-6-6 6 6-6 6"/><circle cx="16" cy="12" r="3" fill="currentColor"/></svg>Driven pass<span>3.8 s</span></button>
+          <button data-id="feint"><svg viewBox="0 0 32 24"><path d="M2 18C6 18 7 5 12 6s3 12 8 12 4-12 9-12m-6-1 6 1-1 6"/></svg>Feint &amp; pass<span>4.7 s</span></button>
+        </div>
+        <div class="line"><h2>Ball position</h2><span class="sub">x · mm</span></div>
+        <div id="positions" class="switch"></div>
+      </div>
+      <section class="compare">
+        <div class="line"><h2>Forward travel</h2><span class="sub">at +0.60 s</span></div>
+        <div id="bars">
+          <button data-mode="fixed"><span>Fixed</span><i><b></b></i><strong></strong></button>
+          <button data-mode="adjusted"><span>Adjusted</span><i><b></b></i><strong></strong></button>
+        </div>
+        <div id="numbers">
+          <div><small>Peak ball speed</small><strong id="speed"></strong> m/s</div>
+          <div><small>Peak torso tilt</small><strong id="tilt"></strong> °</div>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <footer><div class="overall">All 30 setups <span>Fixed <b id="fixed"></b></span><span>Adjusted <b id="adjusted"></b></span></div>
+    <span id="note">Click either travel bar to replay that trajectory.</span></footer>
+</main>
+<dialog id="method">
+  <button id="close" aria-label="Close">×</button>
+  <small>INDEPENDENT SIMULATION STUDY</small><h2>How to read the trials</h2>
+  <p>Three motions × two kicking feet × five starting positions. Each setup runs once per mode. The 60 replays are deterministic simulations, sampled at 50 Hz.</p>
+  <h3>Fixed vs. adjusted</h3>
+  <p>The fixed plan assumes a ball center at x = 115 mm from the initial torso origin. The adjusted plan uses the known starting x to shift the swing, capped at 106 mm of forward foot reach. Both use the same balance feedback. The ball starts 53 mm to the kicking side. No vision or online ball tracking is used.</p>
+  <h3>Pass criteria</h3>
+  <p>The ball must travel at least 50 mm forward within 0.60 s of motion onset, with at most 30 mm of lateral drift at that instant. Onset is horizontal speed above 0.02 m/s during the kick. A fall or a detected self-overlap also fails the trial. A missed ball has zero travel.</p>
+  <h3>Model limits</h3>
+  <p>The simulated ball is a 90 g sphere of radius 43 mm. Integration runs at 2 ms and feedback at 8 ms. Leg contacts with the ground and ball are simulated. Self-overlap is checked separately with housing exclusions. A torso tilt above 50° or base height below 150 mm flags a fall. No hardware testing or affiliation with a robotics lab is implied.</p>
+  <p>The robot blends into and out of each motion for 1 s and holds for another 1 s. Motion Studio edits nominal joint tracks only. Edits do not change these recordings.</p>
+</dialog>
+<script id="trials" type="application/json">/*RUNS*/</script>
+<script>/*JS*/</script>
+<!--LICENSE-->
+</body>
+</html>

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack -H 127.0.0.1 -p 13685",
     "build": "next build",
+    "soccer": "node walk-lab/soccer/benchmark.mjs && node walk-lab/soccer/build.mjs",
     "export": "next export",
     "start": "next start -p ${PORT:-8080}",
     "lint": "next lint",
@@ -36,6 +37,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.25.8",
     "eslint": "^9",
     "eslint-config-next": "15.4.5",
     "sharp": "^0.33.5",

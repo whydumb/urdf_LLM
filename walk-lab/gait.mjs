@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PUB = process.env.PUB || path.join(HERE, "../public");
 const { DarwinWalk, ZmpWalk } = await import(pathToFileURL(path.join(PUB, "mujoco/walkEngine.js")).href);
 const load = (await import(pathToFileURL(path.join(PUB, "mujoco/wasm/mujoco_wasm.js")).href)).default;
-const mj = await load();
+
 
 // ---- scene: darwin.xml with the console's gravity-mode changes ----
 const DIR = path.join(PUB, "mjcf/darwin");
@@ -25,15 +25,24 @@ const FREE_XML = RAW
     '<geom name="floor" type="plane" size="5 5 0.05" pos="0 0 0" rgba="0 0 0 0" condim="3" contype="1" conaffinity="3"/>\n' +
     '    <geom name="floor_visual" type="cylinder" size="5 0.05" pos="0 0 -0.05" material="grid" contype="0" conaffinity="0"/>');
 if (FREE_XML === RAW) throw new Error("gravity-mode XML change did not apply");
-mj.FS.mkdir("/working"); mj.FS.mount(mj.MEMFS, { root: "." }, "/working"); mj.FS.mkdir("/working/darwin");
-mj.FS.writeFile("/working/darwin/darwin.xml", FREE_XML);
 const doc = new DOMParser().parseFromString(RAW, "application/xml");
-for (const f of new Set([...doc.querySelectorAll("mesh[file], texture[file]")].map((n) => n.getAttribute("file").replace(/^\.\//, "")))) {
-  mj.FS.writeFile("/working/darwin/" + f, new Uint8Array(fs.readFileSync(path.join(DIR, f))));
+// Keep each simulation on a separate WASM heap, with the same gravity-mode setup.
+export async function makeWorld(extraBodies = "") {
+  const mj = await load();
+  // The original t_pose has 27 coordinates and is invalid with more free joints.
+  const scene = extraBodies ? FREE_XML.replace(/<keyframe>[\s\S]*?<\/keyframe>/, "")
+    .replace("</worldbody>", () => extraBodies + "</worldbody>") : FREE_XML;
+  mj.FS.mkdir("/working"); mj.FS.mount(mj.MEMFS, { root: "." }, "/working"); mj.FS.mkdir("/working/darwin");
+  mj.FS.writeFile("/working/darwin/darwin.xml", scene);
+  for (const f of new Set([...doc.querySelectorAll("mesh[file], texture[file]")].map((n) => n.getAttribute("file").replace(/^\.\//, "")))) {
+    mj.FS.writeFile("/working/darwin/" + f, new Uint8Array(fs.readFileSync(path.join(DIR, f))));
+  }
+  const MODEL = mj.Model.load_from_xml("/working/darwin/darwin.xml");
+  if (!MODEL.nstack) throw Error("Failed to compile Darwin MJCF scene");
+  const SIM = new mj.Simulation(MODEL, new mj.State(MODEL));
+  return { SIM, MODEL };
 }
-const MODEL = mj.Model.load_from_xml("/working/darwin/darwin.xml");
-// One Simulation per process: creating and freeing them repeatedly corrupts the WASM heap.
-const SIM = new mj.Simulation(MODEL, new mj.State(MODEL));
+const { SIM, MODEL } = await makeWorld();
 
 export const JOINTS = [...doc.querySelectorAll("joint[name]")].map((j) => j.getAttribute("name")); // hinges, in qpos order after the free joint
 export const BODIES = [...doc.querySelectorAll("body[name]")].map((b) => b.getAttribute("name"));

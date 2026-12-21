@@ -20,6 +20,7 @@ import {
   Mouse,
   Orbit,
   SlidersHorizontal,
+  Goal,
   Upload,
   X,
   TriangleAlert,
@@ -72,7 +73,11 @@ function savedFor(r: Robot) {
 }
 const freshId = () => "user/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
-const initialModel: Model = { id: "g1" };
+function initialModel(): Model {
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("soccer"))
+    return { id: "darwin" };
+  return { id: "g1" };
+}
 
 export default function Studio() {
   const host = useRef<HTMLDivElement>(null);
@@ -137,6 +142,7 @@ export default function Studio() {
       const base = presets(r);
       let first = base[0]?.clip;
       let firstId = base[0]?.id;
+      let requested = false;
       if (r.id === "darwin") {
         const res = await fetch("/agent-test/motions/index.json", { signal });
         const rows: { name: string; label: string; duration: number; categoryLabel: string }[] =
@@ -148,14 +154,17 @@ export default function Studio() {
             seconds: row.duration,
             category: row.categoryLabel,
           });
-        const chosen = base.find((i) => i.id === "waving") ?? base[0];
+        const param = new URLSearchParams(window.location.search).get("soccer");
+        const target = param === null ? null : base.find((i) => i.id === "soccer-" + (param || "drive-r"));
+        requested = !!target;
+        const chosen = target ?? base.find((i) => i.id === "soccer-drive-r") ?? base[0];
         first = await darwinClip(chosen, r);
         firstId = chosen.id;
       }
       signal.throwIfAborted();
       const stored = savedFor(r);
-      const last = Object.keys(stored)[0];
-      const initial = stored[last] ?? first ?? blank(r);
+      const last = requested ? undefined : Object.keys(stored)[0];
+      const initial = (last ? stored[last] : undefined) ?? first ?? blank(r);
       r.setPose(sample(initial.frames, 0));
       mounted = createScene(host.current!, r, select);
       stage.current = mounted;
@@ -171,7 +180,14 @@ export default function Studio() {
       setGrid(true);
       setWire(false);
       setView("원근 보기");
-      openClip(last ?? firstId ?? freshId(), initial, !last && r.id === "g1" ? 900 : 0);
+      const startTime = last
+        ? 0
+        : r.id === "g1"
+          ? 900
+          : firstId?.startsWith("soccer-")
+            ? initial.duration - 1740
+            : 0;
+      openClip(last ?? firstId ?? freshId(), initial, startTime);
       setLoading(false);
     }
     start().catch((err) => {
@@ -400,6 +416,14 @@ export default function Studio() {
         </div>
         <i className="slash">/</i>
         <span className="appName">Motion Studio</span>
+        <a
+          className="soccerLink"
+          href="/agent-test/darwin-soccer.html"
+          title="DARwIn-OP 축구 실험실"
+          aria-label="DARwIn-OP 축구 실험실"
+        >
+          <Goal size={17} /> <span>다윈 축구 실험실</span>
+        </a>
         <div className="status">
           {robot &&
             (!storageOk ? (

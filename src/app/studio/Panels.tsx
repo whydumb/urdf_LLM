@@ -39,6 +39,7 @@ import {
 
 function PoseIcon({ id }: { id: string }) {
   const paths: Record<string, string> = {
+    soccer: "M14 15L9 18L3 15M18 15L23 18L29 13M16 23L12 34M16 23L24 28L30 23",
     wave: "M14 15L8 14L5 6M18 15L23 18L24 24M16 23L12 34M16 23L21 34",
     bow: "M11 15L17 21L19 27M15 15L22 20L25 26M18 23L14 34M18 23L22 34",
     stretch: "M15 15L2 15M17 15L30 15M16 23L10 34M16 23L22 34",
@@ -46,6 +47,7 @@ function PoseIcon({ id }: { id: string }) {
     turn: "M14 15L6 19L13 21M17 15L25 18L19 22M16 23L11 34M16 23L22 34",
     squat: "M14 19L3 18M16 19L5 21M20 26L11 26L10 34M20 26L18 29L20 34",
   };
+  if (id.startsWith("soccer-")) id = "soccer";
   const [x, y] = id === "squat" ? [13, 12] : id === "bow" ? [8, 10] : [16, 7];
   return (
     <svg

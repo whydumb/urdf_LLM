@@ -91,7 +91,10 @@ test("all walk-lab library items load by joint name and round trip on DARwIn", a
   assert.equal(joints.length, 20);
   const darwin = { id: "darwin", name: "DARwIn-OP", joints };
   const items = JSON.parse(readFileSync("public/agent-test/motions/index.json", "utf8"));
-  assert.equal(items.length, 136);
+  assert.equal(items.filter((item: { category: string }) => item.category !== "soccer").length, 136);
+  const soccer = items.filter((item: { category: string }) => item.category === "soccer");
+  assert.equal(soccer.length, 6);
+  assert.equal(new Set(items.map((item: { name: string }) => item.name)).size, items.length);
   t.mock.method(
     globalThis,
     "fetch",

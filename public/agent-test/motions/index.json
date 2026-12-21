@@ -1,5 +1,53 @@
 [
  {
+  "name": "soccer-touch-r",
+  "label": "오른발 짧은 패스",
+  "category": "soccer",
+  "categoryLabel": "로봇 축구",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "soccer-touch-l",
+  "label": "왼발 짧은 패스",
+  "category": "soccer",
+  "categoryLabel": "로봇 축구",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "soccer-drive-r",
+  "label": "오른발 강한 패스",
+  "category": "soccer",
+  "categoryLabel": "로봇 축구",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "soccer-drive-l",
+  "label": "왼발 강한 패스",
+  "category": "soccer",
+  "categoryLabel": "로봇 축구",
+  "duration": 3.8,
+  "speed": 1
+ },
+ {
+  "name": "soccer-feint-r",
+  "label": "오른발 페인트 패스",
+  "category": "soccer",
+  "categoryLabel": "로봇 축구",
+  "duration": 4.7,
+  "speed": 1
+ },
+ {
+  "name": "soccer-feint-l",
+  "label": "왼발 페인트 패스",
+  "category": "soccer",
+  "categoryLabel": "로봇 축구",
+  "duration": 4.7,
+  "speed": 1
+ },
+ {
   "name": "quick_informal_bow",
   "label": "가볍게 꾸벅",
   "category": "emote",

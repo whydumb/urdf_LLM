@@ -20,7 +20,12 @@ const REC_EVERY = 16; // sim steps of 2 ms -> 32 ms per recorded frame
 const src = process.argv[2];
 const summary = JSON.parse(fs.readFileSync(path.join(src, "summary.json"), "utf8")).filter((s) => s.ok);
 fs.mkdirSync(REC, { recursive: true });
-for (const d of [DEST, REC]) for (const f of fs.readdirSync(d)) if (/\.(json|bin)$/.test(f)) fs.unlinkSync(path.join(d, f));
+// Preserve the independently generated soccer clips and catalogue entries.
+const oldIndex = path.join(DEST, "index.json");
+const soccer = fs.existsSync(oldIndex) ?
+  JSON.parse(fs.readFileSync(oldIndex)).filter(row => row.category === "soccer") : [];
+const keep = new Set(soccer.map(row => row.name + ".json"));
+for (const d of [DEST, REC]) for (const f of fs.readdirSync(d)) if (!keep.has(f) && /\.(json|bin)$/.test(f)) fs.unlinkSync(path.join(d, f));
 const index = summary.map((s) => ({
   name: s.name, label: L.motions[s.name] ?? s.name.replace(/_/g, " "),
   category: s.category, categoryLabel: L.categories[s.category] ?? s.category,
@@ -39,7 +44,7 @@ for (const m of index) {
   fs.writeFileSync(path.join(REC, m.name + ".bin"), Buffer.from(q.buffer));
   bytes += q.byteLength + fs.statSync(file).size;
 }
-fs.writeFileSync(path.join(DEST, "index.json"), JSON.stringify(index.map(({ tiltErr, slipMm, ...m }) => m), null, 1));
+fs.writeFileSync(path.join(DEST, "index.json"), JSON.stringify([...soccer, ...index].map(({ tiltErr, slipMm, ...m }) => m), null, 1));
 
 // gallery page: meshes and renderer from the gait comparison page
 const cmp = fs.readFileSync(path.join(PAGES, "gait-compare.html"), "utf8");

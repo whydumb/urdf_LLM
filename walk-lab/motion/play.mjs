@@ -17,8 +17,8 @@ const { ZmpWalk } = await import(pathToFileURL(path.join(G.PUB, "mujoco/walkEngi
 export const STANCE = JSON.parse(fs.readFileSync(new URL("../video-pick.json", import.meta.url), "utf8")).params;
 const D = 180 / Math.PI;
 
-export function play(motion, { tiltGain = 0.8, rateGain = 0.08, comGain = 0.8, legKp = 30, legKd = 0.6, armKp = 8, armKd = 0.2, tauMax = 4, hold = 1.5, record = false, recordEvery = 8, feedback = true, probe = null, stance = null, selfCheck = false } = {}) {
-  const sim = G.SIM; sim.resetData();
+export function play(motion, { tiltGain = 0.8, rateGain = 0.08, comGain = 0.8, legKp = 30, legKd = 0.6, armKp = 8, armKd = 0.2, tauMax = 4, hold = 1.5, record = false, recordEvery = 8, feedback = true, probe = null, world = G, onStep = null, stance = null, selfCheck = false } = {}) {
+  const sim = world.SIM; sim.resetData();
   sim.qfrc_applied.fill(0); sim.xfrc_applied.fill(0);
   const J = G.JOINTS, mi = J.map((j) => motion.joints.indexOf(j));
   // start pose: the motion's first frame, or a walking stance
@@ -42,7 +42,7 @@ export function play(motion, { tiltGain = 0.8, rateGain = 0.08, comGain = 0.8, l
   setPose(pose[2] - ankleZ + G.SOLE + 0.001);
 
   const gains = J.map((j) => (/hip|knee|ank/.test(j) ? [legKp, legKd] : [armKp, armKd]));
-  const dt = G.MODEL.opt?.timestep ?? 0.002, tEnd = (stance ? player.P.blendIn + player.P.blendOut : 0) + motion.duration + hold;
+  const dt = world.MODEL.opt?.timestep ?? 0.002, tEnd = (stance ? player.P.blendIn + player.P.blendOut : 0) + motion.duration + hold;
   let fellAt = null, maxTilt = 0, acc = 0, tiltErr2 = 0, nErr = 0, slip = 0, satur = 0, nTau = 0;
   const frames = [];
   const plantedAt = { L: null, R: null };
@@ -67,6 +67,7 @@ export function play(motion, { tiltGain = 0.8, rateGain = 0.08, comGain = 0.8, l
       sim.qfrc_applied[6 + i] = tau;
     });
     sim.step();
+    if (onStep) onStep((k + 1) * dt, sim, k + 1);
     const ang = G.torsoAngles([...sim.qpos.slice(3, 7)]);
     maxTilt = Math.max(maxTilt, ang.tilt);
     if (fellAt === null && (ang.tilt > 50 || sim.qpos[2] < 0.15)) fellAt = +t.toFixed(2);
