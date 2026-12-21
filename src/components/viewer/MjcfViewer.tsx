@@ -56,11 +56,11 @@ ChartJS.register(
 );
 
 // ─── iframe RPC ──────────────────────────────────────────────────
-type PendingEntry = { resolve: (v: any) => void; reject: (e: any) => void };
+type PendingEntry = { resolve: (v: unknown) => void; reject: (e: unknown) => void };
 
 function makeIframeRPC(
   iframeWindowRef: React.MutableRefObject<Window | null>,
-  iframeRef: React.RefObject<HTMLIFrameElement>,
+  iframeRef: React.RefObject<HTMLIFrameElement | null>,
 ) {
   let nextId = 1;
   const pending = new Map<number, PendingEntry>();
@@ -97,12 +97,12 @@ function makeIframeRPC(
       pending.forEach((p) => p.reject(new Error("RPC detached")));
       pending.clear();
     },
-    request<T = any>(type: string, payload?: any): Promise<T> {
+    request<T = unknown>(type: string, payload?: unknown): Promise<T> {
       const win = iframeWindowRef.current;
       if (!win) return Promise.reject(new Error("No iframe window"));
       const id = nextId++;
       return new Promise<T>((resolve, reject) => {
-        pending.set(id, { resolve, reject });
+        pending.set(id, { resolve: value => resolve(value as T), reject });
         win.postMessage({ type, requestId: id, payload }, "*");
       });
     },
@@ -460,7 +460,7 @@ export default function RobotControlPanel() {
   const [currentQuality, setCurrentQuality] = useState(0);
   const [currentTorso, setCurrentTorso] = useState<TorsoState | null>(null);
 
-  const extraSensorsRef = useRef<Record<string, any>>({});
+  const extraSensorsRef = useRef<Record<string, unknown>>({});
   const [activeSensors, setActiveSensors] = useState<string[]>([]);
 
   const [benchRunning, setBenchRunning] = useState(false);
@@ -502,7 +502,7 @@ export default function RobotControlPanel() {
     }
   }, [activeRobotType, setActiveRobotName, setActiveRobotOwner, setActiveRobotType]);
 
-  const sendMessage = useCallback((msg: any) => {
+  const sendMessage = useCallback((msg: unknown) => {
     iframeWindowRef.current?.postMessage(msg, "*");
   }, []);
 
@@ -657,16 +657,17 @@ export default function RobotControlPanel() {
     await new Promise((r) => setTimeout(r, 500));
   }, [sendMessage]);
 
-  function formatExtraSensors(sensors: Record<string, any>): string {
+  type VectorReading = { x?: number; y?: number; z?: number };
+  function formatExtraSensors(sensors: Record<string, unknown>): string {
     const lines: string[] = [];
     for (const [key, val] of Object.entries(sensors)) {
       if (!val) continue;
       switch (key) {
         case "foot_contact": {
-          const fc = val as any;
+          const fc = val as { contacts?: Record<string, { contact: boolean; estimatedForce?: number }> };
           if (fc.contacts) {
             const parts = Object.entries(fc.contacts).map(
-              ([foot, c]: [string, any]) => `${foot}: contact=${c.contact}, force≈${(c.estimatedForce ?? 0).toFixed(1)}N`
+              ([foot, c]) => `${foot}: contact=${c.contact}, force≈${(c.estimatedForce ?? 0).toFixed(1)}N`
             );
             lines.push(`[Foot Contact] ${parts.join(" | ")}`);
           }
@@ -683,28 +684,28 @@ export default function RobotControlPanel() {
           break;
         }
         case "center_of_mass": {
-          const com = val as any;
+          const com = val as VectorReading;
           lines.push(`[CoM] x=${com.x?.toFixed(3)}, y=${com.y?.toFixed(3)}, z=${com.z?.toFixed(3)}`);
           break;
         }
         case "velocity": {
-          const v = val as any;
+          const v = val as { linear?: VectorReading; angular?: VectorReading };
           if (v.linear) lines.push(`[Velocity] lin=(${v.linear.x?.toFixed(3)}, ${v.linear.y?.toFixed(3)}, ${v.linear.z?.toFixed(3)})`);
           if (v.angular) lines.push(`[AngVel] (${v.angular.x?.toFixed(3)}, ${v.angular.y?.toFixed(3)}, ${v.angular.z?.toFixed(3)})`);
           break;
         }
         case "energy": {
-          const e = val as any;
+          const e = val as { instantPower?: number; cumulativeEnergy?: number };
           lines.push(`[Energy] instantPower=${(e.instantPower ?? 0).toFixed(2)}W, cumulative=${(e.cumulativeEnergy ?? 0).toFixed(2)}J`);
           break;
         }
         case "momentum": {
-          const m = val as any;
+          const m = val as { linear?: VectorReading };
           if (m.linear) lines.push(`[Momentum] (${m.linear.x?.toFixed(3)}, ${m.linear.y?.toFixed(3)}, ${m.linear.z?.toFixed(3)})`);
           break;
         }
         case "stability": {
-          const s = val as any;
+          const s = val as { supportPolygonArea?: number; comInsideSupport?: boolean };
           lines.push(`[Stability] supportPolygon=${s.supportPolygonArea?.toFixed(4)}, comInSupport=${s.comInsideSupport}`);
           break;
         }
@@ -825,7 +826,7 @@ export default function RobotControlPanel() {
     let localMaxStand = 0;
     let localMaxWalk = 0;
     let localTier1: number | null = null;
-    let localTier2: number | null = null;
+    const localTier2: number | null = null;
     let localTier3: number | null = null;
     let currentActiveSensors: string[] = [];
 
@@ -974,7 +975,7 @@ export default function RobotControlPanel() {
             joints: Record<string, JointInfo>;
             torso: TorsoState | null;
             time: number;
-            extraSensors: Record<string, any>;
+            extraSensors: Record<string, unknown>;
           }>("GET_STATE");
           postTorso = state.torso;
           postJoints = state.joints;
@@ -1152,7 +1153,7 @@ export default function RobotControlPanel() {
           min: 0,
           max: 100,
           position: "left" as const,
-          ticks: { color: "#888", callback: (v: any) => v + "%" },
+          ticks: { color: "#888", callback: (v: string | number) => v + "%" },
           grid: { color: "rgba(255,255,255,0.05)" },
           title: { display: true, text: "Score", color: "#888", font: { size: 10 } },
         },
@@ -1160,7 +1161,7 @@ export default function RobotControlPanel() {
           min: 0,
           max: 80,
           position: "right" as const,
-          ticks: { color: "#22c55e", callback: (v: any) => v + "cm" },
+          ticks: { color: "#22c55e", callback: (v: string | number) => v + "cm" },
           grid: { display: false },
           title: { display: true, text: "Height", color: "#22c55e", font: { size: 10 } },
         },
@@ -1174,7 +1175,7 @@ export default function RobotControlPanel() {
         legend: { labels: { color: "#ccc", font: { size: 10 } } },
         tooltip: {
           callbacks: {
-            afterBody: (ctx: any) => {
+            afterBody: (ctx: { dataIndex: number }[]) => {
               const idx = ctx[0]?.dataIndex;
               if (idx != null && benchHistory[idx]) {
                 const h = benchHistory[idx];

@@ -175,13 +175,13 @@ export default function AiVersionHud() {
       });
     };
 
-    window.addEventListener("ai:stage", onAiEvent as any);
-    return () => window.removeEventListener("ai:stage", onAiEvent as any);
+    window.addEventListener("ai:stage", onAiEvent as EventListener);
+    return () => window.removeEventListener("ai:stage", onAiEvent as EventListener);
   }, []);
 
   return (
-    <div className="fixed right-4 top-4 z-[60] select-none">
-      <div className="w-[560px] rounded-md border border-emerald-400/40 bg-black/85 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur">
+    <div className="fixed right-4 top-[max(8vh,48px)] z-[60] select-none">
+      <div className="w-[min(560px,calc(100vw-2rem))] rounded-md border border-emerald-400/40 bg-black/85 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur">
         <div className="flex items-center justify-between border-b border-emerald-400/20 px-3 py-2">
           <div className="font-mono text-[11px] text-emerald-300">{title}</div>
 
@@ -203,7 +203,7 @@ export default function AiVersionHud() {
         </div>
 
         {!collapsed && (
-          <div className="px-3 py-2 font-mono text-[11px] leading-4">
+          <div className="overflow-x-auto px-3 py-2 font-mono text-[11px] leading-4">
             <div className="text-zinc-400">
               <span className="text-emerald-400">[HOST]</span>{" "}
               <span className="text-cyan-300">{host}</span>{" "}

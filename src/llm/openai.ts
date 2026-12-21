@@ -25,7 +25,7 @@ export function hasKey(name: string): boolean {
 }
 
 function createOpenAIClient(baseURL?: string) {
-  const config: OpenAI.ClientOptions = {};
+  const config: NonNullable<ConstructorParameters<typeof OpenAI>[0]> = {};
 
   if (baseURL) config.baseURL = baseURL;
 
@@ -70,7 +70,13 @@ export class GPT {
   static prefix = "openai" as const;
 
   private readonly params?: Record<string, unknown>;
-  private readonly openai: OpenAI;
+  private client?: OpenAI;
+  private readonly baseUrl?: string;
+
+  private get openai(): OpenAI {
+    // The viewer and build do not require an AI account.
+    return this.client ??= createOpenAIClient(this.baseUrl);
+  }
   private readonly modelName: string;
   private readonly supportsRawImageInput: boolean;
 
@@ -86,7 +92,7 @@ export class GPT {
   constructor(modelName?: string, baseUrl?: string, params?: Record<string, unknown>) {
     this.modelName = modelName || "gpt-4o-mini";
     this.params = params;
-    this.openai = createOpenAIClient(baseUrl);
+    this.baseUrl = baseUrl;
     this.supportsRawImageInput = this.visionModels.some((model) =>
       this.modelName.toLowerCase().includes(model.toLowerCase()),
     );
@@ -104,7 +110,7 @@ export class GPT {
     formatted.forEach((turn, index) => {
       const isLast = index === formatted.length - 1;
 
-      if (imageData && isLast && this.supportsRawImageInput) {
+      if (imageData && isLast && turn.role === "user" && this.supportsRawImageInput) {
         const base64Image = imageData.toString("base64");
         apiMessages.push({
           role: turn.role,

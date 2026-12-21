@@ -232,7 +232,7 @@ function sanitizeHistory(entries: unknown): ChatTurn[] {
   if (!Array.isArray(entries)) return [];
 
   return entries
-    .map((entry) => {
+    .map((entry): ChatTurn | null => {
       if (!entry || typeof entry !== "object") return null;
       const role = (entry as Partial<ChatTurn>).role;
       const content = (entry as Partial<ChatTurn>).content;

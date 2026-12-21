@@ -71,6 +71,5 @@ export type TaskPlannerResponse = {
 
 export function isTaskPlannerPlan(x: unknown): x is TaskPlannerPlan {
   if (!x || typeof x !== "object") return false;
-  const any = x as any;
-  return typeof any.goal === "string";
+  return "goal" in x && typeof x.goal === "string";
 }

@@ -350,7 +350,7 @@ type MotorResponse = {
 };
 
 type TextOpBridgeResult =
-  | { ok: true; data: Record<string, any> }
+  | { ok: true; data: Record<string, unknown> }
   | { ok: false; message: string; status?: number };
 
 function motionsFromKeyframes(
@@ -487,9 +487,9 @@ async function requestTextOpBridge(
     });
 
     const text = await response.text();
-    let data: Record<string, any> = {};
+    let data: Record<string, unknown> = {};
     try {
-      data = text ? (JSON.parse(text) as Record<string, any>) : {};
+      data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
     } catch {
       return {
         ok: false,
@@ -631,7 +631,7 @@ function buildDanceFallback() {
   };
 }
 
-function buildLocalMotorFallback(intent: unknown, message: string): Record<string, any> {
+function buildLocalMotorFallback(intent: unknown, message: string): Record<string, unknown> {
   const raw = `${message} ${JSON.stringify(intent)}`.toLowerCase();
   const goal = intentGoal(intent);
   const commandText = `${raw} ${goal}`;
@@ -832,7 +832,7 @@ export async function POST(request: Request) {
 
     // ─── JSON 파싱 ───────────────────────────────────────────
 
-    let parsed: Record<string, any>;
+    let parsed: Partial<MotorResponse>;
     try {
       parsed = JSON.parse(reply);
     } catch {
@@ -918,7 +918,7 @@ export async function POST(request: Request) {
     }
 
     const validMotions = parsed.motions.filter(
-      (m: any) =>
+      (m) =>
         m &&
         typeof m.joint === "string" &&
         m.joint.trim() &&
@@ -937,7 +937,7 @@ export async function POST(request: Request) {
 
     // ★ 서버 사이드 클램프: LLM이 잘못된 부호를 보내도 자동 보정
     let clampCount = 0;
-    const cleaned = validMotions.map((m: any) => {
+    const cleaned = validMotions.map((m) => {
       if (!useMujoco) return m;
       const result = clampMotionToMjcf(m.joint.trim(), m.angle);
       let fixedAngle = result.angle;
@@ -956,7 +956,7 @@ export async function POST(request: Request) {
 
     console.log("[motor] analysis:", analysis?.slice(0, 100));
     console.log("[motor] motions:", cleaned.length, clampCount > 0 ? `(${clampCount} clamped)` : "");
-    console.log("[motor] motions detail:", JSON.stringify(cleaned.slice(0, 8).map((m: any) => `${m.joint}=${m.angle.toFixed(3)}@${m.time}`)));
+    console.log("[motor] motions detail:", JSON.stringify(cleaned.slice(0, 8).map((m) => `${m.joint}=${m.angle.toFixed(3)}@${m.time}`)));
     if (config) console.log("[motor] config:", JSON.stringify(config));
     if (observe) console.log("[motor] observe:", observe);
     if (hypothesis) console.log("[motor] hypothesis:", hypothesis.slice(0, 80));

@@ -18,7 +18,7 @@ function sanitizeHistory(entries: unknown): ChatTurn[] {
   if (!Array.isArray(entries)) return [];
 
   return entries
-    .map((entry) => {
+    .map((entry): ChatTurn | null => {
       if (!entry || typeof entry !== "object") return null;
       const role = (entry as Partial<ChatTurn>).role;
       const content = (entry as Partial<ChatTurn>).content;
@@ -53,8 +53,8 @@ export async function POST(request: Request) {
     const msg =
       error instanceof Error
         ? error.message
-        : typeof error === "object" && error && "message" in error && typeof (error as any).message === "string"
-          ? String((error as any).message)
+        : typeof error === "object" && error && "message" in error && typeof error.message === "string"
+          ? String(error.message)
           : "";
 
     const lower = msg.toLowerCase();

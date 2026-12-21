@@ -893,11 +893,11 @@ export default function ChatWidget() {
       const summary = (ev as CustomEvent<RLTrainingSummary>).detail;
       void runTaskPlanner(summary);
     };
-    window.addEventListener("rl:trainingSummary", onTrainingSummary as any);
+    window.addEventListener("rl:trainingSummary", onTrainingSummary);
     return () =>
       window.removeEventListener(
         "rl:trainingSummary",
-        onTrainingSummary as any,
+        onTrainingSummary,
       );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

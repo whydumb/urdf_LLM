@@ -94,7 +94,7 @@ export async function POST(req: Request) {
     }
 
     const turns: ChatTurn[] = [
-      ...history.map((turn) => ({
+      ...history.map((turn): ChatTurn => ({
         role: turn.role === "assistant" ? "assistant" : "user",
         content: turn.content,
       })),

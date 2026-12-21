@@ -10,6 +10,15 @@ import {
 import { loadMeshFile } from "./meshLoaders";
 import { JointLimits } from "../../types/robot";
 
+type ViewerLimit = { lower?: number; upper?: number; min?: number; max?: number };
+type ViewerJoint = {
+  jointValue?: number | number[];
+  angle?: number;
+  value?: number;
+  limit?: ViewerLimit;
+  limits?: ViewerLimit;
+};
+
 // Define the interface for the URDF viewer element
 export interface URDFViewerElement extends HTMLElement {
   setJointValue: (joint: string, value: number) => void;
@@ -25,7 +34,8 @@ export interface URDFViewerElement extends HTMLElement {
     target: Vector3;
     update: () => void;
   };
-  robot: Object3D;
+  robot: Object3D & { joints?: Record<string, ViewerJoint> };
+  __motionRafId?: number | null;
   redraw: () => void;
   up: string;
   scene: Scene;
@@ -294,7 +304,7 @@ function toRadiansIfNeeded(angle: number, assumeDegrees?: boolean) {
 }
 
 function getCurrentJointValue(viewer: URDFViewerElement, jointName: string): number {
-  const robot: any = (viewer as any).robot;
+  const robot = viewer.robot;
   const j = robot?.joints?.[jointName];
   const v = j?.jointValue ?? j?.angle ?? j?.value ?? undefined;
   return typeof v === "number" ? v : 0;
@@ -306,14 +316,12 @@ export function applyJointMotionsToViewer(
   opts: ApplyMotionsOptions = {}
 ) {
   if (!viewer) return;
-  if (typeof (viewer as any).setJointValue !== "function") return;
+  if (typeof viewer.setJointValue !== "function") return;
   if (!motions?.length) return;
 
-  const anyViewer = viewer as any;
-
-  if (anyViewer.__motionRafId) {
-    cancelAnimationFrame(anyViewer.__motionRafId);
-    anyViewer.__motionRafId = null;
+  if (viewer.__motionRafId) {
+    cancelAnimationFrame(viewer.__motionRafId);
+    viewer.__motionRafId = null;
   }
 
   const animate = opts.animate ?? true;
@@ -331,7 +339,7 @@ export function applyJointMotionsToViewer(
 
   if (!animate) {
     for (const it of items) {
-      (viewer as any).setJointValue(it.joint, it.to);
+      viewer.setJointValue(it.joint, it.to);
     }
     viewer.redraw?.();
     return;
@@ -344,16 +352,16 @@ export function applyJointMotionsToViewer(
     for (const it of items) {
       const t = Math.min(1, (now - start) / it.durationMs);
       const value = it.from + (it.to - it.from) * t;
-      (viewer as any).setJointValue(it.joint, value);
+      viewer.setJointValue(it.joint, value);
       if (t < 1) anyRunning = true;
     }
     viewer.redraw?.();
     if (anyRunning) {
-      anyViewer.__motionRafId = requestAnimationFrame(tick);
+      viewer.__motionRafId = requestAnimationFrame(tick);
     } else {
-      anyViewer.__motionRafId = null;
+      viewer.__motionRafId = null;
     }
   };
 
-  anyViewer.__motionRafId = requestAnimationFrame(tick);
+  viewer.__motionRafId = requestAnimationFrame(tick);
 }

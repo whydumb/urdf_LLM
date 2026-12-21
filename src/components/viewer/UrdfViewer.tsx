@@ -74,7 +74,7 @@ const toRadians = (angle: number, assumeDegrees?: boolean) => {
   return angle;
 };
 
-const readUrdfMetaFromViewer = (viewer: any): UrdfMeta | null => {
+const readUrdfMetaFromViewer = (viewer: URDFViewerElement): UrdfMeta | null => {
   const joints = viewer?.robot?.joints;
   if (!joints || typeof joints !== "object") return null;
 
@@ -101,25 +101,33 @@ const readUrdfMetaFromViewer = (viewer: any): UrdfMeta | null => {
   return { availableJoints: names, jointLimitsRadians };
 };
 
-const exposeUrdfMetaToWindow = (viewer: any) => {
+declare global {
+  interface Window {
+    __URDF_JOINTS__?: string[];
+    __URDF_JOINT_LIMITS__?: JointLimits;
+    __URDF_VIEWER__?: URDFViewerElement;
+  }
+}
+
+const exposeUrdfMetaToWindow = (viewer: URDFViewerElement) => {
   if (typeof window === "undefined") return;
   const meta = readUrdfMetaFromViewer(viewer);
   if (!meta) return;
 
-  (window as any).__URDF_JOINTS__ = meta.availableJoints;
-  (window as any).__URDF_JOINT_LIMITS__ = meta.jointLimitsRadians;
+  window.__URDF_JOINTS__ = meta.availableJoints;
+  window.__URDF_JOINT_LIMITS__ = meta.jointLimitsRadians;
 
   // 디버깅용 (원하면)
-  (window as any).__URDF_VIEWER__ = viewer;
+  window.__URDF_VIEWER__ = viewer;
 };
 
-const getJointValue = (viewer: any, jointName: string): number => {
+const getJointValue = (viewer: URDFViewerElement, jointName: string): number => {
   const j = viewer?.robot?.joints?.[jointName];
   const v = j?.jointValue ?? j?.angle ?? j?.value;
   return typeof v === "number" ? v : 0;
 };
 
-const clampToJointLimits = (viewer: any, jointName: string, angleRad: number): number => {
+const clampToJointLimits = (viewer: URDFViewerElement, jointName: string, angleRad: number): number => {
   const j = viewer?.robot?.joints?.[jointName];
   const lim = j?.limit ?? j?.limits ?? null;
 
@@ -209,7 +217,7 @@ type ResolveInfo = {
 };
 
 const resolveJointTarget = (
-  viewer: any,
+  viewer: URDFViewerElement,
   requested: string,
   map?: Record<string, string>,
 ): ResolveInfo => {
@@ -316,7 +324,7 @@ const UrdfViewer: React.FC = () => {
   // ============================================================================
   // Motion Application Function
   // ============================================================================
-  const applyMotionsToViewer = (viewer: any, motions: MoveJointMotion[], options?: MoveJointsOptions) => {
+  const applyMotionsToViewer = (viewer: URDFViewerElement, motions: MoveJointMotion[], options?: MoveJointsOptions) => {
     if (!viewer || typeof viewer.setJointValue !== "function") return;
     if (!Array.isArray(motions) || motions.length === 0) return;
 
@@ -334,7 +342,7 @@ const UrdfViewer: React.FC = () => {
     const jointNameMap = options?.jointNameMap ?? {};
 
     const jointKeys = Object.keys(viewer?.robot?.joints ?? {});
-    (window as any).__URDF_JOINTS__ = jointKeys;
+    window.__URDF_JOINTS__ = jointKeys;
 
     const items: Array<{ joint: string; from: number; to: number; durationMs: number }> = [];
 
@@ -398,14 +406,14 @@ const UrdfViewer: React.FC = () => {
   // ============================================================================
   useEffect(() => {
     const handler = (evt: Event) => {
-      const raw = (evt as CustomEvent).detail as any;
+      const raw = (evt as CustomEvent<MoveJointsDetail>).detail;
 
       const detail: MoveJointsDetail | null =
         raw && Array.isArray(raw.motions) ? raw : null;
 
       if (!detail?.motions?.length) return;
 
-      const viewer = viewerRef.current as any;
+      const viewer = viewerRef.current;
 
       if (!viewer?.robot) {
         pendingMoveRef.current = detail;
@@ -487,7 +495,7 @@ const UrdfViewer: React.FC = () => {
 
           const pending = pendingMoveRef.current;
           if (pending && viewerRef.current) {
-            applyMotionsToViewer(viewerRef.current as any, pending.motions, pending.options);
+            applyMotionsToViewer(viewerRef.current, pending.motions, pending.options);
             pendingMoveRef.current = null;
           }
         }
@@ -573,7 +581,7 @@ const UrdfViewer: React.FC = () => {
 
             const pending = pendingMoveRef.current;
             if (pending && viewerRef.current) {
-              applyMotionsToViewer(viewerRef.current as any, pending.motions, pending.options);
+              applyMotionsToViewer(viewerRef.current, pending.motions, pending.options);
               pendingMoveRef.current = null;
             }
           }
@@ -622,7 +630,7 @@ const UrdfViewer: React.FC = () => {
 
             const pending = pendingMoveRef.current;
             if (pending && viewerRef.current) {
-              applyMotionsToViewer(viewerRef.current as any, pending.motions, pending.options);
+              applyMotionsToViewer(viewerRef.current, pending.motions, pending.options);
               pendingMoveRef.current = null;
             }
           }
