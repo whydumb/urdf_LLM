@@ -139,7 +139,7 @@ export function pitch(canvas, data) {
     scene.add(m);
     return { obj, m };
   });
-  let view = "angle";
+  let view = "angle", paired = false, current = null;
   let shift = 0,
     dolly = 1;
   function setView(which) {
@@ -156,10 +156,23 @@ export function pitch(canvas, data) {
     render();
   }
   function render() {
-    renderer.render(scene, camera);
+    if (!current) return;
+    const {values, other, i, a} = current;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const mid = Math.floor(w / 2);
+    renderer.setScissorTest(paired);
+    // Both halves use identical view and tracking transforms.
+    function draw(values, left, width) {
+      pose(values,i,a);
+      renderer.setViewport(left,0,width,h);
+      renderer.setScissor(left,0,width,h);
+      renderer.render(scene, camera);
+    }
+    if (paired && other) draw(other,0,mid);
+    draw(values,paired ? mid : 0,paired ? w-mid : w);
   }
   function resize() {
-    camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight) / (paired ? 2 : 1);
     camera.updateProjectionMatrix();
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     setView(view);
@@ -168,7 +181,7 @@ export function pitch(canvas, data) {
   new ResizeObserver(resize).observe(canvas);
   controls.addEventListener("change", render);
   const rot = new T.Quaternion();
-  function sample(values, i, a) {
+  function pose(values, i, a) {
     const stride = groups.length * 7;
     for (const [n, obj] of groups.entries()) {
       const k = i * stride + n * 7,
@@ -182,7 +195,17 @@ export function pitch(canvas, data) {
       );
     }
     for (const { obj, m } of shadows) m.position.set(obj.position.x, obj.position.y, 0.0006);
-    const following = Math.max(0, ball.position.x - 0.196) * 0.52;
+  }
+  function sample(values, i, a, other) {
+    current = {values, other, i, a};
+    if (paired !== Boolean(other)) {
+      paired = Boolean(other);
+      resize();
+    }
+    const stride = groups.length*7;
+    const at = (i+1)*stride - 7;
+    const ballX = track => (track[at]*(1-a)+track[at+stride]*a)*.0001;
+    const following = Math.max(0, Math.max(ballX(values),other ? ballX(other) : 0) - 0.196) * 0.52;
     const zoom = 1 + following * (camera.aspect < 1.25 ? 1.78 : 1.1);
     camera.position
       .sub(controls.target)

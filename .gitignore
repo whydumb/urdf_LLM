@@ -54,3 +54,6 @@ keys.json
 /walk-lab/motions-v*/*
 !/walk-lab/motions-v*/summary.json
 /walk-lab/soccer/.cache/
+
+# Static KickShift release
+/dist/

@@ -23,7 +23,7 @@ import {
   ArrowLeft,
   FolderInput,
 } from "lucide-react";
-import Link from "next/link";
+
 import {
   put,
   sample,
@@ -171,9 +171,9 @@ export function Library({
           </div>
         )}
       </div>
-      <Link href="/" className="returnLink">
-        <ArrowLeft size={16} /> 기존 뷰어로 돌아가기
-      </Link>
+      <a href={process.env.NEXT_PUBLIC_KICKSHIFT ? "/?id=touch" : "/"} className="returnLink">
+        <ArrowLeft size={16} /> {process.env.NEXT_PUBLIC_KICKSHIFT ? "KickShift로 돌아가기" : "기존 뷰어로 돌아가기"}
+      </a>
     </aside>
   );
 }

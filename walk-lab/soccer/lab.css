@@ -675,3 +675,63 @@ dialog p {
     padding: 24px;
   }
 }
+
+/* KickShift */
+.brand {
+  font: italic 900 24px/1 Arial, sans-serif;
+  letter-spacing: -1.2px;
+}
+#heading { padding: 23px 0 21px; align-items: end; }
+h1 { font-size: clamp(30px, 3vw, 48px); line-height: 1.18; letter-spacing: -.048em; }
+h1 em { color: #244bed; font-style: normal; }
+#intro { margin-top: 6px; color: #53637b; font-size: 15px; }
+.meta { margin-bottom: 2px; }
+#edit { gap: 4px; }
+#repo { padding: 8px 4px; }
+#repo:hover, dialog a { color: var(--blue); }
+#stage { min-height: clamp(395px, calc(100dvh - 330px), 810px); }
+#scores { inset: 0; display: flex; pointer-events: none; }
+#scores>div { flex: 1; display: flex; flex-direction: column; justify-content: end; padding: 22px 24px; }
+#scores>div+div { border-left: 2px solid #ffffffa8; }
+#scores small { font-weight: 700; letter-spacing: .14em; font-size: 12px; }
+#scores strong { font-size: 30px; letter-spacing: -.035em; line-height: 1.2; }
+#scores>div+div strong { color: #d1ff89; }
+#stage.paired:after { background: linear-gradient(180deg,#05213444,transparent 22%,transparent 70%,#072334b3); }
+#stage.paired .viewtitle, #stage.paired #hint { display:none; }
+#both { background: #0c3658; }
+#both[aria-pressed=true] { background: #d1ff89; color:#142c30; }
+#numbers small { line-height: 1.4; }
+#numbers .metricMode { display:block; color:var(--muted); font-size:11px; letter-spacing:.038em; }
+#positions button { font-weight:650 }
+#bars button { min-height:42px; }
+#about { gap:5px; }
+@media (max-width:1000px) {
+  .meta { display:none; }
+  #heading {padding:18px 0}
+  #scores>div {padding:18px}
+  #scores strong {font-size:24px}
+}
+@media (max-width:790px) {
+  .brand {font-size:20px;gap:6px}
+  .brand img {width:28px;height:28px}
+  #repo,#edit span,#csv span {display:none}
+  #edit:not([hidden]) {display:inline-flex;padding:8px 10px}
+  #stage {min-height:clamp(302px,64vw,433px)}
+  #heading {padding:16px 1px}
+  h1 {font-size:clamp(22px,5.95vw,32px)}
+  #intro {font-size:13px;max-width:510px}
+  #scores>div {padding:14px 15px}
+  #scores small {font-size:10px}
+  #scores strong {font-size:21px}
+  #phase,nav {height:29px;font-size:11px}
+  nav button {padding:0 7px;font-size:11px}
+  #about svg {display:none}
+  #about {padding:5px}
+}
+@media (max-width:380px) {
+  header {gap:4px}
+  #phase {font-size:10px;padding:0 7px}
+  #both,nav button {padding:0 5px}
+  .brand {font-size:18px}
+  .overall {font-size:11px}
+}

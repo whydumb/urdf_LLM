@@ -3,21 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DARwIn-OP · Soccer Lab — urdf_LLM</title>
+<title>KickShift · Can 3 cm make a robot miss?</title>
+<meta name="description" content="See two DARwIn-OP robots take the same kick. Replay 60 MuJoCo trials, move the ball and edit the motion in your browser.">
+<meta property="og:title" content="KickShift · Can 3 cm make a robot miss?">
+<meta property="og:description" content="Compare the fixed and adjusted kick side by side in a 3D robot soccer experiment.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/whydumb/urdf_LLM/main/docs/kickshift.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml;base64,/*MARK*/">
 <style>/*STYLE*/</style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg width="29" height="29" viewBox="0 0 32 32"><path d="M16 1 30 9 16 17 2 9Z" fill="#8395ff"/><path d="M2 12 14.5 19V31L2 24Z" fill="#405af4"/><path d="m18 19 12-7v12l-12 7Z" fill="#273ebd"/><path d="m9 9 7-4 7 4-7 4Z" fill="white"/></svg> urdf_LLM</div>
-  <i class="slash">/</i><strong>Soccer Lab</strong>
-  <button id="about"><span>ⓘ</span> Method</button>
-  <button id="csv"><svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg> Results CSV</button>
-  <a id="edit" hidden>Motion Studio ↗</a>
+  <div class="brand"><img width="34" height="34" alt="" src="data:image/svg+xml;base64,/*MARK*/">KickShift</div>
+  <i class="slash">/</i><strong>DARwIn-OP</strong>
+  <button id="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></svg>Method</button>
+  <a id="repo" href="https://github.com/whydumb/urdf_LLM" target="_blank" rel="noopener">GitHub ↗</a>
+  <button id="csv" aria-label="Download results CSV"><svg viewBox="0 0 24 24"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></svg><span>Results CSV</span></button>
+  <a id="edit" hidden><span>Motion </span>Studio ↗</a>
 </header>
 <main>
   <div id="heading">
-    <h1>DARwIn-OP <span>Passing trials</span></h1>
-    <div class="meta">20 DOF <b>·</b> MuJoCo 2.3.1 <b>·</b> Simulation only</div>
+    <div><h1>Can <em>3 cm</em> make a robot miss?</h1>
+      <p id="intro">The kick was planned for 115 mm. Move the ball and compare both swings.</p></div>
+    <div class="meta">DARwIn-OP <b>·</b> MuJoCo replay</div>
   </div>
   <div class="layout">
     <section class="viewer">
@@ -25,10 +34,15 @@
         <canvas id="scene" aria-label="Orbit the DARwIn-OP robot and ball in a recorded MuJoCo trial"></canvas>
         <div id="phase"><i></i><span id="phaseText">Loading</span></div>
         <nav id="camera" aria-label="Camera">
+          <button id="both" aria-pressed="true">Split</button>
           <button data-camera="angle" aria-pressed="true">Orbit</button>
           <button data-camera="side">Side</button>
           <button data-camera="top">Top</button>
         </nav>
+        <div id="scores" hidden>
+          <div><small>FIXED</small><strong id="before"></strong></div>
+          <div><small>ADJUSTED</small><strong id="after"></strong></div>
+        </div>
         <div class="viewtitle"><small id="tag">RIGHT FOOT</small><div id="name">Driven pass</div></div>
         <span id="hint">Drag to orbit · Scroll to zoom</span>
         <div id="error" hidden></div>
@@ -61,26 +75,27 @@
           <button data-mode="adjusted"><span>Adjusted</span><i><b></b></i><strong></strong></button>
         </div>
         <div id="numbers">
-          <div><small>Peak ball speed</small><strong id="speed"></strong> m/s</div>
-          <div><small>Peak torso tilt</small><strong id="tilt"></strong> °</div>
+          <div><small><span class="metricMode"></span>Ball speed</small><strong id="speed"></strong> m/s</div>
+          <div><small><span class="metricMode"></span>Torso tilt</small><strong id="tilt"></strong> °</div>
         </div>
       </section>
     </aside>
   </div>
-  <footer><div class="overall">All 30 setups <span>Fixed <b id="fixed"></b></span><span>Adjusted <b id="adjusted"></b></span></div>
-    <span id="note">Click either travel bar to replay that trajectory.</span></footer>
+  <footer><div class="overall">30 simulated setups <span>Fixed <b id="fixed"></b></span><span>Adjusted <b id="adjusted"></b></span></div>
+    <span id="note">Select a travel bar for a single replay. Split shows both.</span></footer>
 </main>
 <dialog id="method">
   <button id="close" aria-label="Close">×</button>
   <small>INDEPENDENT SIMULATION STUDY</small><h2>How to read the trials</h2>
-  <p>Three motions × two kicking feet × five starting positions. Each setup runs once per mode. The 60 replays are deterministic simulations, sampled at 50 Hz.</p>
+  <p>DARwIn-OP · 20 DOF · MuJoCo 2.3.1. Three motions × two kicking feet × five starting positions. Each setup runs once per mode. The 60 replays are deterministic simulations, sampled at 50 Hz.</p>
   <h3>Fixed vs. adjusted</h3>
-  <p>The fixed plan assumes a ball center at x = 115 mm from the initial torso origin. The adjusted plan uses the known starting x to shift the swing, capped at 106 mm of forward foot reach. Both use the same balance feedback. The ball starts 53 mm to the kicking side. No vision or online ball tracking is used.</p>
+  <p>The fixed plan assumes a ball center at x = 115 mm from the initial torso origin. The adjusted plan uses the known starting x to shift the swing, capped at 106 mm of forward foot reach. Both use the same balance feedback. The ball starts 53 mm to the kicking side. No vision or online ball tracking is used. Split view shows both kicks on one clock. The numbers below the bars show peak speed and tilt for the selected plan.</p>
   <h3>Pass criteria</h3>
   <p>The ball must travel at least 50 mm forward within 0.60 s of motion onset, with at most 30 mm of lateral drift at that instant. Onset is horizontal speed above 0.02 m/s during the kick. A fall or a detected self-overlap also fails the trial. A missed ball has zero travel.</p>
   <h3>Model limits</h3>
   <p>The simulated ball is a 90 g sphere of radius 43 mm. Integration runs at 2 ms and feedback at 8 ms. Leg contacts with the ground and ball are simulated. Self-overlap is checked separately with housing exclusions. A torso tilt above 50° or base height below 150 mm flags a fall. No hardware testing or affiliation with a robotics lab is implied.</p>
   <p>The robot blends into and out of each motion for 1 s and holds for another 1 s. Motion Studio edits nominal joint tracks only. Edits do not change these recordings.</p>
+  <p><a href="https://github.com/whydumb/urdf_LLM/tree/main/walk-lab/soccer" target="_blank" rel="noopener">Experiment notes and code ↗</a></p>
 </dialog>
 <script id="trials" type="application/json">/*RUNS*/</script>
 <script>/*JS*/</script>

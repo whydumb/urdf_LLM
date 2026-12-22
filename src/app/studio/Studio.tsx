@@ -412,13 +412,13 @@ export default function Studio() {
             <path d="M30 12 17.5 19V31L30 24Z" fill="#202f9c" />
             <path d="m9 9 7-4 7 4-7 4Z" fill="white" />
           </svg>
-          urdf_LLM
+          {process.env.NEXT_PUBLIC_KICKSHIFT ? "KickShift" : "urdf_LLM"}
         </div>
         <i className="slash">/</i>
         <span className="appName">Motion Studio</span>
         <a
           className="soccerLink"
-          href="/agent-test/darwin-soccer.html"
+          href={process.env.NEXT_PUBLIC_KICKSHIFT ? "/" : "/agent-test/darwin-soccer.html"}
           title="DARwIn-OP 축구 실험실"
           aria-label="DARwIn-OP 축구 실험실"
         >

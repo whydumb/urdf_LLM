@@ -1,77 +1,76 @@
-# urdf_LLM · Motion Studio
+# KickShift
 
-브라우저에서 로봇 관절을 조정하고 키프레임으로 동작을 만듭니다. 기존 뷰어의 **Motion Studio** 버튼이나 `/studio`에서 시작하세요.
+**Can 3 cm make a robot miss?** A DARwIn-OP humanoid lines up a short pass for a ball 115 mm ahead. Move the ball to 145 mm and the fixed swing misses. Give the planner the new position and the same robot sends the ball **8.7 cm forward in 0.6 seconds**.
 
-![Unitree G1 손 흔들기 동작을 편집하는 화면](docs/motion-studio.png)
+[Download the offline 3D replay](https://github.com/whydumb/urdf_LLM/raw/refs/heads/main/public/agent-test/darwin-soccer.html) · [Experiment notes](walk-lab/soccer/README.md) · [한국어 가이드](docs/README.ko.md)
 
-## DARwIn-OP Soccer Lab
+![Two synchronized MuJoCo replays of the right-foot short pass. The fixed swing misses and the adjusted swing moves the ball 8.7 cm.](docs/kickshift.gif)
 
-[3D 실험 열기](http://127.0.0.1:13685/agent-test/darwin-soccer.html) · [동작 편집](http://127.0.0.1:13685/studio?soccer=drive-r) · [English experiment notes](walk-lab/soccer/README.md)
+## Try the experiment
 
-![DARwIn-OP passing experiment](docs/darwin-soccer.jpg)
+1. Open the downloaded HTML in a recent browser with WebGL 2. It contains all 60 primary replays and runs offline.
+2. Pick **Short pass → Right → 145 mm**. In **Split** view, the two plans share a clock and camera. Switch to **Side** and slow playback to **0.25×** to inspect the strike.
+3. Change the position to **115 mm**. Both plans now use the same swing. Try a driven pass or a feint to see how the travel distance changes.
 
-DARwIn-OP로 짧은 패스, 강한 패스, 페인트 후 패스를 좌우로 시도합니다. **Short pass → Right → 145**에서 **Fixed**와 **Adjusted** 막대를 번갈아 눌러 보세요. 같은 공 위치에서 기준 궤적은 공을 놓치고, 위치를 반영한 궤적은 공을 0.6초 동안 8.7cm 전진시킵니다.
+## What changed
 
-- `public/agent-test/darwin-soccer.html` 한 파일을 복사하면 WebGL 2 지원 브라우저에서 서버 없이 열립니다. 60개 물리 시뮬레이션을 기록한 화면입니다.
-- 로컬 서버에서 **Motion Studio**를 누르면 해당 동작의 기준 관절값을 편집합니다. 변경한 관절값은 녹화된 실험 결과에 반영되지 않습니다.
-- [기본 실험 CSV](public/agent-test/soccer-results.csv) · [위치 오차 실험 CSV](public/agent-test/soccer-offsets.csv). 실물 로봇은 검증하지 않았습니다.
+The adjusted plan shifts the kicking foot along the forward axis before the swing. It uses one estimate of the starting ball position. Both runs keep the same controller gains, timing and simulated ball. MuJoCo computes the contact and the resulting ball motion.
 
-## 바로 실행하기
+| Simulation conditions | Fixed swing | Adjusted swing | Data |
+| --- | ---: | ---: | --- |
+| 3 motions × 2 feet × 5 ball positions | 26 / 30 | 30 / 30 | [60 runs](public/agent-test/soccer-results.csv) |
+| 4 intermediate positions with ±5 mm estimation error and 8 mm lateral offsets | 40 / 48 | 48 / 48 | [96 runs](public/agent-test/soccer-offsets.csv) |
 
-Node.js 22와 WebGL 2 브라우저에서 확인했습니다. 편집기는 OpenAI API 키나 외부 계정 없이 동작합니다.
+All four primary misses happened on short passes at 135 and 145 mm. **Longer kicks passed the threshold in both modes.** The adjustment also narrowed the range of driven-pass distances from 14.1–28.2 cm to 18.4–25.5 cm.
 
-```bash
+The test requires at least 50 mm of forward travel with at most 30 mm of lateral drift at 0.60 s after motion onset, no fall and no detected self-overlap. Each setup runs once per mode. These counts describe deterministic simulations. Camera-based tracking, pass reception and physical hardware remain untested.
+
+## Motion Studio
+
+![KickShift split view with the two kicking plans, selectable motions and ball positions](docs/kickshift.jpg)
+
+On the hosted site, **Motion Studio** opens the nominal 115 mm reference for the selected kick. Edit joints and keyframes, save a local copy, and export JSON or a PNG. The recorded experiment stays unchanged. The editor also supports the original DARwIn library, Unitree G1 and local URDF files with their meshes.
+
+## Run locally
+
+Use Node.js 22 and a WebGL 2 browser. The replay and editor require no API key.
+
+```sh
+git clone https://github.com/whydumb/urdf_LLM.git
+cd urdf_LLM
 npm ci
 npm run dev
 ```
 
-- [Motion Studio](http://127.0.0.1:13685/studio)에서 G1의 손 흔들기 동작을 엽니다. 재생은 Space, 관절 선택은 로봇 부품 클릭, 각도 조절은 오른쪽 슬라이더 또는 숫자 입력입니다.
-- 타임라인에서 시각을 고른 뒤 관절을 바꾸면 키프레임이 생성됩니다. 마름모를 드래그해 시각을 조정하세요. 선택한 키가 있을 때 **키프레임 추가**를 누르면 다음 구간에 같은 자세가 복제됩니다.
-- 기본 동작은 첫 편집 시 별도 사본으로 보관됩니다. Ctrl/⌘+Z로 되돌리고 Shift를 함께 누르면 다시 실행합니다. 작업은 해당 브라우저와 주소에 저장됩니다. 다른 기기로 옮기거나 보관할 때 **내보내기 → 동작 JSON**을 사용하세요.
-- **불러오기**에서 DARwIn-OP를 선택하면 [walk-lab](walk-lab/README.md)의 기존 동작 136개와 축구 동작 6개를 검색하고 편집할 수 있습니다. 사용자 모델은 URDF 파일 한 개와 참조 메시를 함께 선택하거나 폴더를 드롭하세요. 로컬 모델은 다시 방문할 때 같은 파일을 다시 선택합니다.
-- [기존 뷰어](http://127.0.0.1:13685/)에서는 기존 MJCF, URDF, USD 및 AI 관련 기능을 사용할 수 있습니다. 원래의 LLM 기능은 별도 환경 설정이 필요합니다.
+Open [KickShift](http://127.0.0.1:13685/agent-test/darwin-soccer.html), [Motion Studio](http://127.0.0.1:13685/studio?soccer=touch-r) or the [original viewer](http://127.0.0.1:13685/). The optional AI features in the original viewer use separate server configuration.
 
-## 구현 범위
+### Reproduce the trials
 
-| 모델 | 렌더링과 동작 |
-| --- | --- |
-| Unitree G1 | 저장소의 29자유도 MJCF, MuJoCo WASM 및 `mujocoUtils.js`를 이용한 순기구학. 예제 6개 |
-| DARwIn-OP | 기본 URDF와 `public/agent-test/motions`의 관절 궤적을 이름으로 연결. 20개 관절 |
-| 로컬 URDF | 기존 메시 로더 사용. revolute, continuous, prismatic 관절 편집. 고정 및 종속 관절은 직접 편집 대상에서 제외 |
-
-편집기는 자세와 타이밍을 확인하는 용도입니다. 기본 모델의 높이를 지면에 맞추며, DARwIn의 동작은 저장된 관절값을 재생합니다. 자유 기저 이동, 물리 시뮬레이션의 접촉력, 균형, 토크 한계 또는 실제 로봇 구동을 검증하지 않습니다.
-
-저장 형식 `urdf_LLM.motion/1`은 관절 이름과 순서, 시간(ms), 회전(rad), 직선 이동(m)을 기록합니다. JSON에 메시 자체는 포함되지 않습니다. 불러올 때 모델과 관절 순서, 각 프레임의 범위와 시간 순서를 확인합니다.
-
-```bash
+```sh
+npm ci --prefix walk-lab
+npm run soccer
+node walk-lab/soccer/offsets.mjs
 npx tsx --test tests/motion.test.ts tests/soccer.test.mjs
-npx tsc --noEmit
-npm run build
 ```
 
-## Original viewer
+| File | Purpose |
+| --- | --- |
+| [plan.mjs](walk-lab/soccer/plan.mjs) | Six original motion tracks, leg IK, ZMP and center-of-mass correction |
+| [trial.mjs](walk-lab/soccer/trial.mjs) | MuJoCo sphere contact, 2 ms simulation steps and 8 ms balance feedback |
+| [benchmark.mjs](walk-lab/soccer/benchmark.mjs) | Paired trials, collision checks, CSV export and 50 Hz replay data |
+| [replay.mjs](walk-lab/soccer/replay.mjs) | Synchronized Three.js playback and timeline controls |
+| [Studio](src/app/studio) | Joint editing, local storage and motion export |
 
-It's a simple **Next.js** project, where rendering is supported by Three.js. We designed the viewer as a dispatch service making use of some great work by other open-source projects like:
+### Build the public site
 
-- **[mujoco_wasm](https://github.com/zalo/mujoco_wasm)** - MuJoCo physics engine in the browser via WebAssembly
-- **[usd-viewer](https://github.com/needle-tools/usd-viewer)** - OpenUSD viewer with rich USDStage support
-- **[urdf-loaders](https://github.com/gkjohnson/urdf-loaders/)** - Robust URDF loading for Three.js
+```sh
+npm run build:site
+```
 
-### Installation
+The [Vercel configuration](vercel.json) publishes only the static files in `dist/`. It serves KickShift at `/` and Motion Studio at `/studio`. The original Next.js viewer and its API routes stay in the source tree for local use. Run `npm run build` to build that app.
 
-Here we use **bun** but you can also use **npm** or **yarn**
+## Credits
 
-1. **Clone the repository**
-2. **Install dependencies** `bun install`
-3. **Start the development server** `bun run dev`
-4. **Open your browser** at `http://127.0.0.1:13685`
+KickShift is an independent experiment built in `whydumb/urdf_LLM`. It uses [Three.js](https://threejs.org/), [MuJoCo WASM](https://github.com/zalo/mujoco_wasm), [URDF Loader](https://github.com/gkjohnson/urdf-loaders) and the repository’s [walk-lab](walk-lab/README.md). The original viewer also uses [USD Viewer](https://github.com/needle-tools/usd-viewer).
 
-## ⚠️ Disclaimer
-
-**Work in Progress**: Mechaverse is in active development. We appreciate your support and feedback to improve the quality of the simulators and identify any errors.
-
-- **USD Display Issues**: USD files may not display properly on some mobile devices (tested on Safari and Chrome)
-- **Performance**: Complex models may experience performance issues on lower-end devices
-- **Browser Compatibility**: Some features may not work in older browsers
-
----
+[MIT license](LICENSE) · Model assets and third-party components retain their respective licenses.

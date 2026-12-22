@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "buildCommand": "npm run build:site",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/studio", "destination": "/studio/index.html" },
+    { "source": "/agent-test/darwin-soccer.html", "destination": "/index.html" }
+  ],
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" },
+      { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ]
+  }]
+}

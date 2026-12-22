@@ -19,16 +19,18 @@ const showError = (err) => {
 };
 function main() {
   const scene = pitch(el("scene"), data);
-  const choices = { id: "drive", mm: 135, mode: "adjusted", side: "R" };
+  const choices = { id: "touch", mm: 145, mode: "adjusted", side: "R" };
   const titles = { drive: "Driven pass", touch: "Short pass", feint: "Feint & pass" };
   const params = new URLSearchParams(location.search);
   for (const key in choices) {
     const value = params.get(key);
     if (data.rows.some((r) => String(r[key]) === value)) choices[key] = key === "mm" ? Number(value) : value;
   }
+  let split = !params.has("mode");
   const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches && !params.has("pause");
   let row,
     poses,
+    fixed,
     stop,
     stamp,
     time = 0,
@@ -58,7 +60,7 @@ function main() {
     time = Math.min(stop, Math.max(0, t));
     const f = time / data.dt,
       i = Math.min(poses.length / stride - 2, Math.floor(f));
-    scene.sample(poses, i, f - i);
+    scene.sample(poses, i, f - i, split ? fixed : null);
     el("time").value = Math.round(time * 1000);
     el("time").style.setProperty("--t", (time / stop) * 100 + "%");
     el("clock").textContent = time.toFixed(2) + " / " + stop.toFixed(2);
@@ -82,13 +84,28 @@ function main() {
   async function select(key, value) {
     const seq = ++sequence;
     play(false);
-    if (key) choices[key] = value;
+    if (key === "mode") split = false;
+    if (key === "both") {
+      split = true;
+      choices.mode = "adjusted";
+    } else if (key) choices[key] = value;
     const { side, id, mm, mode } = choices;
     const pair = data.rows.filter((r) => r.side === side && r.id === id && r.mm === mm);
     const next = pair.find((r) => r.mode === mode);
-    const values = await track(next.index);
+    const [values, reference] = await Promise.all([track(next.index),track(pair.find(r=>r.mode==="fixed").index)]);
     if (seq !== sequence) return;
     poses = values;
+    fixed = reference;
+    el("both").setAttribute("aria-pressed", String(split));
+    el("stage").classList.toggle("paired",split);
+    el("scores").hidden = !split;
+    document.querySelectorAll(".metricMode").forEach(node => node.textContent=(mode==="fixed"?"Fixed":"Adjusted")+" peak");
+    if (/^https?:$/.test(location.protocol)) {
+      const url = new URL(location.href);
+      for (const [key,val] of Object.entries(choices)) url.searchParams.set(key,String(val));
+      if (split) url.searchParams.delete("mode");
+      history.replaceState(null,"",url);
+    }
     row = next;
     stop = (poses.length / stride - 1) * data.dt;
     strike = row.onset ?? pair.find((r) => r.onset)?.onset ?? 3;
@@ -109,8 +126,9 @@ function main() {
       btn.querySelector("b").style.width = Math.max(0, Math.min(100, (r.forward / 0.27) * 100)) + "%";
       btn.querySelector("strong").textContent =
         r.onset === null ? "Miss" : (r.forward * 100).toFixed(1) + " cm";
+      el(r.mode==="fixed"?"before":"after").textContent = btn.querySelector("strong").textContent;
     }
-    seek(auto ? (key ? (id === "feint" ? 1 : 1.52) : 1.19) : strike + 0.09);
+    seek(auto ? (id === "feint" ? 1 : 1.58) : strike + 0.09);
     play(auto);
     document.body.dataset.ready = String(seq);
   }
@@ -127,6 +145,7 @@ function main() {
     const subset = data.rows.filter((r) => r.mode === m);
     el(m).textContent = subset.filter((r) => r.hit).length + "/" + subset.length;
   }
+  el("both").onclick=()=>select("both").catch(showError);
   el("edit").hidden = !/^https?:$/.test(location.protocol);
   el("play").onclick = () => play(!playing);
   el("reset").onclick = () => {

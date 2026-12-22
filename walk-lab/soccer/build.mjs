@@ -23,6 +23,7 @@ const js = await build({
   format: "iife",
 });
 const html = read("lab.html")
+  .replaceAll("/*MARK*/", fs.readFileSync(url("../../site/mark.svg")).toString("base64"))
   .replace("/*STYLE*/", () => read("lab.css"))
   .replace("/*RUNS*/", () => JSON.stringify({ ...data, meshScale, bodies }))
   .replace("/*JS*/", () => js.outputFiles[0].text.replaceAll("</script>", "<\\/script>"))

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack -H 127.0.0.1 -p 13685",
     "build": "next build",
+    "build:site": "node site/build.mjs",
     "soccer": "node walk-lab/soccer/benchmark.mjs && node walk-lab/soccer/build.mjs",
     "export": "next export",
     "start": "next start -p ${PORT:-8080}",
