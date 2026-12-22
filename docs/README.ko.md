@@ -1,22 +1,33 @@
-# urdf_LLM · Motion Studio
+# KickShift
 
-브라우저에서 로봇 관절을 조정하고 키프레임으로 동작을 만듭니다. 기존 뷰어의 **Motion Studio** 버튼이나 `/studio`에서 시작하세요.
+[**3D 실험 시작하기**](https://kickshift.vercel.app/) · [오른발 패스 편집하기](https://kickshift.vercel.app/studio?soccer=touch-r) · [English](../README.md)
+
+**공이 3cm 더 멀어지면 로봇은 패스를 놓칠까요?** DARwIn-OP의 오른발 짧은 패스를 기준으로 공을 115mm에서 145mm로 옮겼습니다. 기존 동작은 헛발질했고, 공 위치에 맞춰 발의 궤적을 바꾸자 공이 0.6초 동안 8.7cm 앞으로 굴러갔습니다.
+
+[![같은 위치에서 두 패스를 비교하는 MuJoCo 시뮬레이션](kickshift.gif)](https://kickshift.vercel.app/)
+
+## 직접 비교하기
+
+1. **Short pass → Right → 145 mm**를 선택하세요. **Split** 화면에서 두 동작을 동시에 재생합니다.
+2. **Side** 시점에서 **0.25×**로 속도를 낮추면 발과 공이 만나는 순간을 볼 수 있습니다. 공을 **115 mm**로 되돌리면 두 궤적이 일치합니다.
+3. **Motion Studio**에서 선택한 킥의 115mm 기준 동작을 열고 관절 각도와 키프레임을 편집하세요. 수정한 동작은 브라우저에 별도로 저장되며 기록된 실험 결과는 유지됩니다.
+
+## 실험 결과
+
+짧은 패스, 강한 패스, 페인트 후 패스를 양발로 실험했습니다. 성공 기준은 동작 시작 0.6초 뒤 공이 앞으로 5cm 이상 이동하고 좌우 이동 거리가 3cm 이하인 것입니다. 로봇이 넘어지거나 신체 부위 간 겹침이 감지된 경우도 제외했습니다.
+
+| MuJoCo 실험 | 기존 궤적 | 위치 보정 궤적 |
+| --- | ---: | ---: |
+| [공 위치 5개에서의 기본 실험](../public/agent-test/soccer-results.csv) | 26/30 | 30/30 |
+| [위치 추정 오차와 좌우 편차를 포함한 실험](../public/agent-test/soccer-offsets.csv) | 40/48 | 48/48 |
+
+각 조건을 한 번씩 실행해 얻은 시뮬레이션 결과입니다. 실물 로봇과 카메라 기반 위치 추정은 검증하지 않았습니다. [실험 방법과 재현 절차](../walk-lab/soccer/README.md)를 참고하세요.
+
+[오프라인 3D 파일](https://github.com/whydumb/urdf_LLM/raw/refs/heads/main/public/agent-test/darwin-soccer.html)을 내려받아 WebGL 2 지원 브라우저에서 열면 기본 실험 60개를 다시 볼 수 있습니다.
+
+## 로컬에서 Motion Studio 실행하기
 
 ![Unitree G1 손 흔들기 동작을 편집하는 화면](motion-studio.png)
-
-## DARwIn-OP Soccer Lab
-
-[3D 실험 열기](http://127.0.0.1:13685/agent-test/darwin-soccer.html) · [동작 편집](http://127.0.0.1:13685/studio?soccer=drive-r) · [English experiment notes](../walk-lab/soccer/README.md)
-
-![DARwIn-OP passing experiment](darwin-soccer.jpg)
-
-DARwIn-OP로 짧은 패스, 강한 패스, 페인트 후 패스를 좌우로 시도합니다. **Short pass → Right → 145**에서 **Fixed**와 **Adjusted** 막대를 번갈아 눌러 보세요. 같은 공 위치에서 기준 궤적은 공을 놓치고, 위치를 반영한 궤적은 공을 0.6초 동안 8.7cm 전진시킵니다.
-
-- `public/agent-test/darwin-soccer.html` 한 파일을 복사하면 WebGL 2 지원 브라우저에서 서버 없이 열립니다. 60개 물리 시뮬레이션을 기록한 화면입니다.
-- 로컬 서버에서 **Motion Studio**를 누르면 해당 동작의 기준 관절값을 편집합니다. 변경한 관절값은 녹화된 실험 결과에 반영되지 않습니다.
-- [기본 실험 CSV](../public/agent-test/soccer-results.csv) · [위치 오차 실험 CSV](../public/agent-test/soccer-offsets.csv). 실물 로봇은 검증하지 않았습니다.
-
-## 바로 실행하기
 
 Node.js 22와 WebGL 2 브라우저에서 확인했습니다. 편집기는 OpenAI API 키나 외부 계정 없이 동작합니다.
 

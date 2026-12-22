@@ -1,14 +1,16 @@
 # KickShift
 
+[**Launch the 3D demo**](https://kickshift.vercel.app/) · [Edit a kick in Motion Studio](https://kickshift.vercel.app/studio?soccer=touch-r) · [한국어 가이드](docs/README.ko.md)
+
 **Can 3 cm make a robot miss?** A DARwIn-OP humanoid lines up a short pass for a ball 115 mm ahead. Move the ball to 145 mm and the fixed swing misses. Give the planner the new position and the same robot sends the ball **8.7 cm forward in 0.6 seconds**.
 
-[Download the offline 3D replay](https://github.com/whydumb/urdf_LLM/raw/refs/heads/main/public/agent-test/darwin-soccer.html) · [Experiment notes](walk-lab/soccer/README.md) · [한국어 가이드](docs/README.ko.md)
+[Download the offline 3D replay](https://github.com/whydumb/urdf_LLM/raw/refs/heads/main/public/agent-test/darwin-soccer.html) · [Experiment notes](walk-lab/soccer/README.md)
 
-![Two synchronized MuJoCo replays of the right-foot short pass. The fixed swing misses and the adjusted swing moves the ball 8.7 cm.](docs/kickshift.gif)
+[![Two synchronized MuJoCo replays of the right-foot short pass. The fixed swing misses and the adjusted swing moves the ball 8.7 cm.](docs/kickshift.gif)](https://kickshift.vercel.app/)
 
 ## Try the experiment
 
-1. Open the downloaded HTML in a recent browser with WebGL 2. It contains all 60 primary replays and runs offline.
+1. Open [KickShift](https://kickshift.vercel.app/) in a WebGL 2 browser. The downloadable HTML also includes all 60 primary replays for offline use.
 2. Pick **Short pass → Right → 145 mm**. In **Split** view, the two plans share a clock and camera. Switch to **Side** and slow playback to **0.25×** to inspect the strike.
 3. Change the position to **115 mm**. Both plans now use the same swing. Try a driven pass or a feint to see how the travel distance changes.
 
