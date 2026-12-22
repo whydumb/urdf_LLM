@@ -4,6 +4,7 @@
 //   run({ engine, params, step, ... }) -> metrics (+ frames for the viewer)
 // Usage: node gait.mjs '[{"engine":"zmp","params":{},"step":[40,0,0]}]'
 import fs from "node:fs";
+import { describeDarwin, compileDarwin } from "./darwin-world.mjs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { DOMParser } from "linkedom";
@@ -19,55 +20,21 @@ const load = (await import(pathToFileURL(path.join(PUB, "mujoco/wasm/mujoco_wasm
 const DIR = path.join(PUB, "mjcf/darwin");
 const RAW = fs.readFileSync(path.join(DIR, "darwin.xml"), "utf8");
 export const XML = RAW; // the walk engines read the unmodified kinematics, as in the console
-const FREE_XML = RAW
-  .replace(/(<geom type="mesh"[^>]*mesh="(?:pelvis|thigh1|thigh2|tibia|ankle1|ankle2)_[lr]_coll")/g, '$1 contype="2" conaffinity="0"')
-  .replace('<geom name="floor" type="cylinder" size="5 0.05" pos="0 0 -0.05" material="grid" condim="3"/>',
-    '<geom name="floor" type="plane" size="5 5 0.05" pos="0 0 0" rgba="0 0 0 0" condim="3" contype="1" conaffinity="3"/>\n' +
-    '    <geom name="floor_visual" type="cylinder" size="5 0.05" pos="0 0 -0.05" material="grid" contype="0" conaffinity="0"/>');
-if (FREE_XML === RAW) throw new Error("gravity-mode XML change did not apply");
-const doc = new DOMParser().parseFromString(RAW, "application/xml");
-// Keep each simulation on a separate WASM heap, with the same gravity-mode setup.
+const darwin = describeDarwin(XML);
 export async function makeWorld(extraBodies = "") {
-  const mj = await load();
-  // The original t_pose has 27 coordinates and is invalid with more free joints.
-  const scene = extraBodies ? FREE_XML.replace(/<keyframe>[\s\S]*?<\/keyframe>/, "")
-    .replace("</worldbody>", () => extraBodies + "</worldbody>") : FREE_XML;
-  mj.FS.mkdir("/working"); mj.FS.mount(mj.MEMFS, { root: "." }, "/working"); mj.FS.mkdir("/working/darwin");
-  mj.FS.writeFile("/working/darwin/darwin.xml", scene);
-  for (const f of new Set([...doc.querySelectorAll("mesh[file], texture[file]")].map((n) => n.getAttribute("file").replace(/^\.\//, "")))) {
-    mj.FS.writeFile("/working/darwin/" + f, new Uint8Array(fs.readFileSync(path.join(DIR, f))));
-  }
-  const MODEL = mj.Model.load_from_xml("/working/darwin/darwin.xml");
-  if (!MODEL.nstack) throw Error("Failed to compile Darwin MJCF scene");
-  const SIM = new mj.Simulation(MODEL, new mj.State(MODEL));
-  return { SIM, MODEL };
+  return compileDarwin(await load(), darwin, file => new Uint8Array(fs.readFileSync(path.join(DIR, file))), extraBodies);
 }
 const { SIM, MODEL } = await makeWorld();
-
-export const JOINTS = [...doc.querySelectorAll("joint[name]")].map((j) => j.getAttribute("name")); // hinges, in qpos order after the free joint
-export const BODIES = [...doc.querySelectorAll("body[name]")].map((b) => b.getAttribute("name"));
-const bid = (n) => BODIES.indexOf(n) + 1; // body 0 = world
+export const { JOINTS, BODIES, RECORD_BODIES } = darwin;
+const { HOME, SOLE, torsoAngles, bid } = darwin;
 const J = (n) => JOINTS.indexOf(n);
-const HOME = { l_sho_roll: 1.2, r_sho_roll: 1.2, l_hip_roll: -0.5, r_hip_roll: 0.45 };
 const ARM_SIGN = { right: 1, left: -1 }; // + swing = hand forward
 const KNEE_R = J("r_knee"), KNEE_L = J("l_knee");
-export const RECORD_BODIES = ["MP_BODY", "MP_NECK", "MP_HEAD", "MP_SHOULDER_L", "MP_ARM_HIGH_L", "MP_ARM_LOW_L", "MP_SHOULDER_R", "MP_ARM_HIGH_R", "MP_ARM_LOW_R", "MP_PELVIS_L", "MP_THIGH1_L", "MP_THIGH2_L", "MP_TIBIA_L", "MP_ANKLE1_L", "MP_ANKLE2_L", "MP_PELVIS_R", "MP_THIGH1_R", "MP_THIGH2_R", "MP_TIBIA_R", "MP_ANKLE1_R", "MP_ANKLE2_R"];
-const SOLE = 0.0335;
-
 const mean = (a) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
 const std = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((v) => (v - m) ** 2))); };
 const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const detrend = (a) => { const n = a.length, xm = (n - 1) / 2, ym = mean(a); let sxy = 0, sxx = 0; a.forEach((y, i) => { sxy += (i - xm) * (y - ym); sxx += (i - xm) ** 2; }); const b = sxx ? sxy / sxx : 0; return a.map((y, i) => y - ym - b * (i - xm)); };
 const D = 180 / Math.PI;
-// torso orientation -> heading (yaw), forward lean and side tilt in degrees
-function torsoAngles(q) {
-  const [w, x, y, z] = q;
-  const yaw = Math.atan2(2 * (x * y + w * z), 1 - 2 * (y * y + z * z));
-  const zx = 2 * (x * z + w * y), zy = 2 * (y * z - w * x), zz = 1 - 2 * (x * x + y * y); // torso up axis
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  const fx = c * zx + s * zy, fy = -s * zx + c * zy;
-  return { yaw, pitch: Math.atan2(fx, zz) * D, roll: Math.atan2(fy, zz) * D, tilt: Math.acos(Math.max(-1, Math.min(1, zz))) * D };
-}
 const quatYDeg = (q, q0) => { // rotation about world y from q0 to q (+ = toe down)
   const [w1, x1, y1, z1] = q, [w0, x0, y0, z0] = q0;
   const rw = w1 * w0 + x1 * x0 + y1 * y0 + z1 * z0, ry = -w1 * y0 + y1 * w0 - z1 * x0 + x1 * z0;

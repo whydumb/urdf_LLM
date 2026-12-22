@@ -73,6 +73,30 @@ function ballMesh(radius) {
   return mesh;
 }
 
+export function makeDarwin(scene, data, shell = 0x2246a2) {
+  return data.bodies.map(({ name, parts }) => {
+    const group = new T.Group();
+    for (const { tris, rgba } of parts) {
+      const p = Float32Array.from(new Int16Array(bytes(tris).buffer), (n) => n / data.meshScale);
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute("position", new T.BufferAttribute(p, 3));
+      const dark = /NECK|ARM_HIGH|ANKLE1|THIGH1|PELVIS/.test(name) || rgba[0] < 0.1;
+      const blue = /BODY|HEAD|ANKLE2/.test(name);
+      const material = new T.MeshStandardMaterial({
+        color: dark ? 0x273342 : blue ? shell : 0xe9eff7,
+        roughness: 0.43,
+        metalness: 0.16,
+        side: T.DoubleSide,
+      });
+      const m = new T.Mesh(toCreasedNormals(geometry, 0.55), material);
+      m.castShadow = m.receiveShadow = true;
+      group.add(m);
+    }
+    scene.add(group);
+    return group;
+  });
+}
+
 export function pitch(canvas, data) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -101,27 +125,7 @@ export function pitch(canvas, data) {
   const fill = new T.DirectionalLight(0xf1f4ff, 1.4);
   fill.position.set(1.1, 0.7, 1.4);
   scene.add(new T.HemisphereLight(0xeaf3ff, 0xbedbcf, 1.55), fill);
-  const groups = data.bodies.map(({ name, parts }) => {
-    const group = new T.Group();
-    for (const { tris, rgba } of parts) {
-      const p = Float32Array.from(new Int16Array(bytes(tris).buffer), (n) => n / data.meshScale);
-      const geometry = new T.BufferGeometry();
-      geometry.setAttribute("position", new T.BufferAttribute(p, 3));
-      const dark = /NECK|ARM_HIGH|ANKLE1|THIGH1|PELVIS/.test(name) || rgba[0] < 0.1;
-      const blue = /BODY|HEAD|ANKLE2/.test(name);
-      const material = new T.MeshStandardMaterial({
-        color: dark ? 0x273342 : blue ? 0x2246a2 : 0xe9eff7,
-        roughness: 0.43,
-        metalness: 0.16,
-        side: T.DoubleSide,
-      });
-      const m = new T.Mesh(toCreasedNormals(geometry, 0.55), material);
-      m.castShadow = m.receiveShadow = true;
-      group.add(m);
-    }
-    scene.add(group);
-    return group;
-  });
+  const groups = makeDarwin(scene, data);
   const ball = ballMesh(data.radius);
   groups.push(ball);
   scene.add(ball);

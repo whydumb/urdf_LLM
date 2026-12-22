@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node site/motions/build.mjs",
+    "prebuild": "node site/motions/build.mjs",
     "dev": "next dev --turbopack -H 127.0.0.1 -p 13685",
     "build": "next build",
     "build:site": "node site/build.mjs",
@@ -41,6 +43,7 @@
     "esbuild": "0.25.8",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
+    "linkedom": "0.18.15",
     "sharp": "^0.33.5",
     "tailwind-scrollbar": "^4.0.2",
     "tailwindcss": "^4",

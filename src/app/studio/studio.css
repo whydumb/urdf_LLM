@@ -1213,7 +1213,7 @@
   }
 }
 
-.ms .soccerLink {
+.ms :is(.soccerLink, .motionLink) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1225,8 +1225,8 @@
   font-size: 12px;
   margin-left: 6px;
 }
-.ms .soccerLink:hover { background: #dfe6ff; }
-@media (max-width: 760px) {
-  .ms .soccerLink { padding: 6px; margin-left: 0; }
-  .ms .soccerLink span { display: none; }
+.ms :is(.soccerLink, .motionLink):hover { background: #dfe6ff; }
+@media (max-width: 1060px) {
+  .ms :is(.soccerLink, .motionLink) { padding: 6px; margin-left: 0; }
+  .ms :is(.soccerLink, .motionLink) span { display: none; }
 }

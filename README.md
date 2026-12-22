@@ -1,6 +1,6 @@
 # KickShift
 
-[**Launch the 3D demo**](https://kickshift.vercel.app/) · [Edit a kick in Motion Studio](https://kickshift.vercel.app/studio?soccer=touch-r) · [한국어 가이드](docs/README.ko.md)
+[**Launch the 3D demo**](https://kickshift.vercel.app/) · [**Simulate 136 motions**](https://kickshift.vercel.app/motions) · [Edit a kick in Motion Studio](https://kickshift.vercel.app/studio?soccer=touch-r) · [한국어 가이드](docs/README.ko.md)
 
 **Can 3 cm make a robot miss?** A DARwIn-OP humanoid lines up a short pass for a ball 115 mm ahead. Move the ball to 145 mm and the fixed swing misses. Give the planner the new position and the same robot sends the ball **8.7 cm forward in 0.6 seconds**.
 
@@ -27,6 +27,16 @@ All four primary misses happened on short passes at 135 and 145 mm. **Longer kic
 
 The test requires at least 50 mm of forward travel with at most 30 mm of lateral drift at 0.60 s after motion onset, no fall and no detected self-overlap. Each setup runs once per mode. These counts describe deterministic simulations. Camera-based tracking, pass reception and physical hardware remain untested.
 
+## Motion Lab
+
+[**Run a DARwIn-OP motion**](https://kickshift.vercel.app/motions) · [Wave](https://kickshift.vercel.app/motions?motion=waving_with_both_hands) · [Turn left](https://kickshift.vercel.app/motions?motion=45_degree_left_turn_from_idle) · [Walk and stop](https://kickshift.vercel.app/motions?motion=walking_to_standing_idle)
+
+[![Motion Lab showing the YMCA motion, a searchable library and balance controls](docs/motion-lab.png)](https://kickshift.vercel.app/motions)
+
+Pick any of 136 retargeted motions across seven categories. Search in Korean or by English file name. A Web Worker runs MuJoCo WASM in the browser with the same DARwIn-OP model and controller as [walk-lab](walk-lab/README.md). Try 100%, 50% or zero balance feedback to rerun the motion. The speed control only changes playback. The timeline includes one second to enter the motion, one to return to stance and 1.5 seconds of settling.
+
+The six soccer references are available separately in [the kick comparison](https://kickshift.vercel.app/). **동작 편집** opens the selected reference in Motion Studio. Saved edits stay local to the editor. Motion Lab simulates the original tracks.
+
 ## Motion Studio
 
 ![KickShift split view with the two kicking plans, selectable motions and ball positions](docs/kickshift.jpg)
@@ -44,7 +54,7 @@ npm ci
 npm run dev
 ```
 
-Open [KickShift](http://127.0.0.1:13685/agent-test/darwin-soccer.html), [Motion Studio](http://127.0.0.1:13685/studio?soccer=touch-r) or the [original viewer](http://127.0.0.1:13685/). The optional AI features in the original viewer use separate server configuration.
+Open [KickShift](http://127.0.0.1:13685/agent-test/darwin-soccer.html), [Motion Lab](http://127.0.0.1:13685/motions), [Motion Studio](http://127.0.0.1:13685/studio?soccer=touch-r) or the [original viewer](http://127.0.0.1:13685/). The optional AI features in the original viewer use separate server configuration.
 
 ### Reproduce the trials
 
@@ -52,7 +62,7 @@ Open [KickShift](http://127.0.0.1:13685/agent-test/darwin-soccer.html), [Motion 
 npm ci --prefix walk-lab
 npm run soccer
 node walk-lab/soccer/offsets.mjs
-npx tsx --test tests/motion.test.ts tests/soccer.test.mjs
+npx tsx --test tests/motion.test.ts tests/motion-lab.test.mjs tests/soccer.test.mjs
 ```
 
 | File | Purpose |
@@ -69,7 +79,7 @@ npx tsx --test tests/motion.test.ts tests/soccer.test.mjs
 npm run build:site
 ```
 
-The [Vercel configuration](vercel.json) publishes only the static files in `dist/`. It serves KickShift at `/` and Motion Studio at `/studio`. The original Next.js viewer and its API routes stay in the source tree for local use. Run `npm run build` to build that app.
+The [Vercel configuration](vercel.json) publishes only the static files in `dist/`. It serves KickShift at `/`, Motion Lab at `/motions` and Motion Studio at `/studio`. The original Next.js viewer and its API routes stay in the source tree for local use. Run `npm run build` to build that app.
 
 ## Credits
 

@@ -21,6 +21,7 @@ import {
   Orbit,
   SlidersHorizontal,
   Goal,
+  Activity,
   Upload,
   X,
   TriangleAlert,
@@ -74,8 +75,10 @@ function savedFor(r: Robot) {
 const freshId = () => "user/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 function initialModel(): Model {
-  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("soccer"))
-    return { id: "darwin" };
+  if (typeof window !== "undefined") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("soccer") || params.has("motion")) return { id: "darwin" };
+  }
   return { id: "g1" };
 }
 
@@ -154,8 +157,11 @@ export default function Studio() {
             seconds: row.duration,
             category: row.categoryLabel,
           });
-        const param = new URLSearchParams(window.location.search).get("soccer");
-        const target = param === null ? null : base.find((i) => i.id === "soccer-" + (param || "drive-r"));
+        const params = new URLSearchParams(window.location.search);
+        const id = params.has("soccer")
+          ? "soccer-" + (params.get("soccer") || "drive-r")
+          : params.get("motion");
+        const target = base.find((i) => i.id === id);
         requested = !!target;
         const chosen = target ?? base.find((i) => i.id === "soccer-drive-r") ?? base[0];
         first = await darwinClip(chosen, r);
@@ -423,6 +429,16 @@ export default function Studio() {
           aria-label="DARwIn-OP 축구 실험실"
         >
           <Goal size={17} /> <span>다윈 축구 실험실</span>
+        </a>
+        <a
+          className="motionLink"
+          href={robot?.id === "darwin" && !active.startsWith("soccer-") && choices.some(c => c.id === active)
+            ? "/motions?motion=" + encodeURIComponent(active)
+            : "/motions"}
+          title="DARwIn-OP 원본 동작 시뮬레이션"
+          aria-label="DARwIn-OP 원본 동작 시뮬레이션"
+        >
+          <Activity size={17} /> <span>동작 시뮬레이션</span>
         </a>
         <div className="status">
           {robot &&

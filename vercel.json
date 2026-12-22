@@ -5,6 +5,7 @@
   "buildCommand": "npm run build:site",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/motions", "destination": "/motion-lab/index.html" },
     { "source": "/studio", "destination": "/studio/index.html" },
     { "source": "/agent-test/darwin-soccer.html", "destination": "/index.html" }
   ],

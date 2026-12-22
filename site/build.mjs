@@ -1,4 +1,5 @@
 // Static release only. No Next.js route handlers or server keys are deployed.
+import { buildMotionLab } from "./motions/build.mjs";
 import { build } from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -43,4 +44,5 @@ writeFileSync("dist/studio/index.html",`<!doctype html><html lang="ko"><head>
 <title>KickShift · Motion Studio</title><link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/studio/studio.css"></head>
 <body><div id="root"></div><script type="module" src="/studio/studio.js"></script></body></html>`);
-console.log("KickShift and Motion Studio are ready in dist/");
+await buildMotionLab("dist/motion-lab");
+console.log("KickShift, Motion Lab and Motion Studio are ready in dist/");

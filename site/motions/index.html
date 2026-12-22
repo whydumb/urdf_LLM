@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Motion Lab · KickShift</title>
+    <meta
+      name="description"
+      content="DARwIn-OP 동작을 골라 브라우저에서 MuJoCo 물리 시뮬레이션을 실행하고 균형 보정에 따른 차이를 비교하세요."
+    />
+    <link rel="icon" href="/motion-lab/mark.svg" />
+    <link rel="stylesheet" href="/motion-lab/lab.css" />
+    <script type="module" src="/motion-lab/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><img src="/motion-lab/mark.svg" width="34" height="34" alt="" />KickShift</a>
+      <span class="slash">/</span><b>Motion Lab</b>
+      <a class="soccer" href="/">축구 실험실</a>
+      <a class="edit" id="edit" href="/studio"
+        >동작 편집 <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12" /></svg
+      ></a>
+    </header>
+    <main>
+      <section class="left">
+        <div class="heading">
+          <div>
+            <p id="category">DARwIn-OP</p>
+            <h1 id="title">Motion Lab</h1>
+          </div>
+          <button id="share">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="m10 13 4-4m-1-3 2-2a4.95 4.95 0 1 1 7 7l-3 3a5 5 0 0 1-7 0m-1 4-2 2a4.95 4.95 0 0 1-7-7l3-3a5 5 0 0 1 7 0"
+              /></svg
+            >링크 복사
+          </button>
+        </div>
+        <div class="viewer">
+          <div id="stage">
+            <canvas id="scene" aria-label="DARwIn-OP 시뮬레이션. 드래그로 회전하고 휠로 확대합니다."></canvas>
+            <div class="engine"><i></i> MuJoCo <span>·</span> 500 Hz</div>
+            <div class="views" aria-label="카메라 시점">
+              <button data-view="orbit" aria-pressed="true">자유</button>
+              <button data-view="front">정면</button>
+              <button data-view="side">측면</button>
+            </div>
+            <div class="hint" id="phase">준비 중</div>
+            <button id="expand" title="전체 화면" aria-label="전체 화면">
+              <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></svg>
+            </button>
+            <div id="loader" role="status">
+              <div id="message">물리 엔진 불러오는 중</div>
+              <progress max="1"></progress><button id="retry" hidden>다시 시도</button>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="prev" title="이전 동작" aria-label="이전 동작">
+              <svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z" /></svg>
+            </button>
+            <button id="play" aria-label="재생" disabled>
+              <svg viewBox="0 0 24 24"><path id="symbol" d="M6 3 21 12 6 21Z" /></svg>
+            </button>
+            <button id="next" title="다음 동작" aria-label="다음 동작">
+              <svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z" /></svg>
+            </button>
+            <input
+              id="time"
+              type="range"
+              min="0"
+              value="0"
+              step="1"
+              max="1000"
+              aria-label="재생 위치"
+              disabled
+            />
+            <output id="clock" for="time">0.00 / 0.00</output>
+            <select id="rate" aria-label="재생 속도">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+            <button id="repeat" aria-pressed="true" title="한 동작 반복" aria-label="한 동작 반복">
+              <svg viewBox="0 0 24 24">
+                <path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="balance">
+            <h3>균형 보정 <button id="help" aria-label="시뮬레이션 설정 설명">?</button></h3>
+            <div class="gains">
+              <button data-gain="0">끔</button><button data-gain="0.5">50%</button
+              ><button data-gain="1" aria-pressed="true">100%</button>
+            </div>
+          </div>
+          <div>
+            <h3>균형 판정</h3>
+            <strong id="verdict">—</strong>
+          </div>
+          <div>
+            <h3>최대 기울기</h3>
+            <strong id="tilt">—</strong>
+          </div>
+          <div>
+            <h3>발 미끄러짐</h3>
+            <strong id="slip">—</strong>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="head">
+          <h2>동작 라이브러리 <small id="count"></small></h2>
+          <button id="random" title="무작위 동작" aria-label="무작위 동작">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c2 0 3-2 4-3m6-7c1-1 2-2 3-2h3m-4-4 4 4-4 4"
+              /></svg
+            >랜덤
+          </button>
+        </div>
+        <label class="search"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" /></svg
+          ><input
+            id="query"
+            type="search"
+            placeholder="동작 검색 · 한글 또는 영어"
+            aria-label="동작 검색"
+            autocomplete="off"
+        /></label>
+        <div id="filters" aria-label="분류"></div>
+        <div id="list" aria-label="동작 선택"></div>
+        <div id="empty" hidden>일치하는 동작이 없습니다.<button id="clear">필터 초기화</button></div>
+      </aside>
+    </main>
+    <dialog id="info">
+      <h2>시뮬레이션 설정</h2>
+      <p>
+        동작을 고르거나 균형 보정을 바꾸면 브라우저가 MuJoCo로 동작 전체를 계산합니다. 중력과 바닥 접촉을
+        2ms마다 계산하고 8ms마다 자세를 보정합니다.
+      </p>
+      <p>
+        균형 보정은 몸통 기울기·각속도·무게중심의 되먹임 강도입니다. 꺼도 관절의 PD 제어는 유지됩니다. 재생
+        속도는 계산 결과를 보는 속도만 바꿉니다.
+      </p>
+      <p>
+        준비와 복귀에 각각 1초, 마지막 자세 유지에 1.5초가 포함됩니다. 몸통이 50°를 넘게 기울거나 높이가 15cm
+        아래로 내려가면 넘어짐으로 판정하고 1초 후 종료합니다. 미끄러짐은 지지하는 발목의 최대 수평
+        이동량입니다.
+      </p>
+      <p>
+        목록의 자세는 기존 시뮬레이션에서 추출했습니다. 동작 편집기에서는 원본 관절 동작이 열립니다. 편집한
+        사본은 시뮬레이션에 반영되지 않습니다.
+      </p>
+      <form method="dialog"><button class="edit">확인</button></form>
+    </dialog>
+  </body>
+</html>

@@ -7,8 +7,6 @@ public/textop
 public/vendor
 public/usd-viewer
 public/motions
-public/mjcf/darwin
-public/agent-test/motions/rec
 public/mujoco/modules
 walk-lab/motions-v8
 .env*

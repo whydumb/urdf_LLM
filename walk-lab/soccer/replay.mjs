@@ -146,7 +146,7 @@ function main() {
     el(m).textContent = subset.filter((r) => r.hit).length + "/" + subset.length;
   }
   el("both").onclick=()=>select("both").catch(showError);
-  el("edit").hidden = !/^https?:$/.test(location.protocol);
+  el("motions").hidden = el("edit").hidden = !/^https?:$/.test(location.protocol);
   el("play").onclick = () => play(!playing);
   el("reset").onclick = () => {
     seek(0);

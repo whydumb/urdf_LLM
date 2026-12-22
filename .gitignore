@@ -57,3 +57,4 @@ keys.json
 
 # Static KickShift release
 /dist/
+/public/motion-lab/

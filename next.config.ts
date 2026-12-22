@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false, // Keep the first keyframe accessible on small screens.
+  rewrites: async () => [{ source: "/motions", destination: "/motion-lab/index.html" }],
   headers: async () => {
     return [
       {

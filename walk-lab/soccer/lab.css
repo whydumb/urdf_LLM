@@ -735,3 +735,22 @@ h1 em { color: #244bed; font-style: normal; }
   .brand {font-size:18px}
   .overall {font-size:11px}
 }
+
+#motions { margin-left:auto; background:var(--tint);color:var(--blue);white-space:nowrap }
+#motions:hover {background:#dee7ff}
+#motions small {font-size:11px;background:var(--blue);color:white;border-radius:5px;padding:1px 5px}
+#motions:not([hidden]) + #about { margin-left:0 }
+#about b {font-weight:inherit}
+@media(max-width:960px) {header .slash,header>strong,#repo{display:none}}
+@media(max-width:550px){
+  header{gap:6px}
+  #about b{display:none}
+  #about svg{display:block}
+  #motions{font-size:12px;padding:7px;gap:4px}
+  #motions small{font-size:10px;padding:1px 3px}
+}
+@media(max-width:379px){
+  header{gap:3px}
+  #motions small{display:none}
+  #edit:not([hidden]) {padding:7px 5px}
+}
